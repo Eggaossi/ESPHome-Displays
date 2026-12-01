@@ -187,3 +187,7 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   Display waehrend des Einlernens per component.suspend angehalten, danach resume + update.
   Normalbetrieb: Name aus IR_TASTEN, sonst aus den gelernten Seki-Codes -> Einblendung, Sensor, Ereignis mit Namen.
   esphome config OK. NICHT kompiliert hier, NICHT am Geraet. seki_einlesen.ps1 nicht mehr noetig.
+
+01.12.2026 ~20:40 Nutzer: AV-Taste der Seki kam beim Einlernen nicht an (evtl. ohne Code). Einlernen: vorige Taste nochmal
+  = aktuelle Taste UEBERSPRINGEN (Puffer 0, Anzeige "Uebersprungen: X" hellblau); Hinweiszeile unter dem Tastennamen
+  "Geht nicht? <vorige> = ueberspringen". esphome config OK. NICHT am Geraet.
