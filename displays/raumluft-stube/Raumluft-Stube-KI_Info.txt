@@ -171,3 +171,9 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   "fertig"), schreibt Zeilen fuer IR_TASTEN in seki_tasten.txt + Zwischenablage. HA-Adresse/Token in
   tools/seki_einlesen.json (in .gitignore). Gleiche Taste zweimal -> kein Zustandswechsel, Skript fragt nach 20 s nach.
   NICHT ausgefuehrt/getestet (kein PowerShell hier). Ergebnis-Zeilen schickt der Nutzer -> in ir_tasten.h eintragen.
+
+01.12.2026 ~20:20 Nutzer hat am TSOP 120 Ohm in VS + 47 uF + 100 nF (VS-GND) eingeloetet -> Log SAUBER, jede Taste erkannt
+  (Build 110). Seki = LG-TV-Codes: NEC Adr 0xFB04, z.B. POWER 0xF708, 0xFD02, ... Nutzer: "geht, reagiert langsam".
+  Ursache: jeder Druck kam doppelt (on_lg UND on_nec) -> 2x Einblendung zeichnen (je ~130 ms Vollbild ueber SPI),
+  remote_receiver 220 ms blockiert. Abhilfe: on_lg + LG-Dump entfernt (LG ist NEC), ir_taste max_runs 2.
+  Vollbild-Uebertragung selbst bleibt ~130 ms (320x240). NICHT am Geraet getestet.

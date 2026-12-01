@@ -95,16 +95,14 @@ remote_receiver:
   # Pulse < 250 us verwerfen (NEC-Pulse sind 560 us), Rahmen mit <= 10 Wechseln gar nicht erst auswerten.
   filter: 250us
   filter_symbols: 10
-  dump: [nec, lg, samsung, rc5, rc6, sony, panasonic]
+  # LG-Fernseher-Codes sind NEC -> nur der NEC-Decoder meldet sie (vorher LG + NEC = doppelt, langsam)
+  dump: [nec, samsung, rc5, rc6, sony, panasonic]
   on_nec:
     then:
       - script.execute: { id: ir_taste, protokoll: "NEC", adresse: !lambda 'return x.address;', befehl: !lambda 'return x.command;' }
   on_samsung:
     then:
       - script.execute: { id: ir_taste, protokoll: "SAMSUNG", adresse: 0, befehl: !lambda 'return (int32_t) x.data;' }
-  on_lg:
-    then:
-      - script.execute: { id: ir_taste, protokoll: "LG", adresse: 0, befehl: !lambda 'return (int32_t) x.data;' }
   on_rc5:
     then:
       - script.execute: { id: ir_taste, protokoll: "RC5", adresse: !lambda 'return x.address;', befehl: !lambda 'return x.command;' }
@@ -156,7 +154,7 @@ script:
   # Eine Taste kam an: Namen suchen, an HA melden, Einblendung zeigen
   - id: ir_taste
     mode: queued
-    max_runs: 5
+    max_runs: 2
     parameters:
       protokoll: string
       adresse: int
