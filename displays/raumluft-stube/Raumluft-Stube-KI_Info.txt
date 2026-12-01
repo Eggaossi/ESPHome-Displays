@@ -191,3 +191,6 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
 01.12.2026 ~20:40 Nutzer: AV-Taste der Seki kam beim Einlernen nicht an (evtl. ohne Code). Einlernen: vorige Taste nochmal
   = aktuelle Taste UEBERSPRINGEN (Puffer 0, Anzeige "Uebersprungen: X" hellblau); Hinweiszeile unter dem Tastennamen
   "Geht nicht? <vorige> = ueberspringen". esphome config OK. NICHT am Geraet.
+
+01.12.2026 Text-Sensor "IR Einlernen" (ir_lern_status) fuers Handy: "n / 20 · Drücke: X · <Info>", am Ende "Fertig ..." bzw.
+  "Abbruch ...", nach dem Start "Aus" (on_boot). Steht auf der Handy-Seite Seki (Repo HA-Konfiguration). NICHT am Geraet.

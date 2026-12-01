@@ -19,6 +19,10 @@ esphome:
     version: ${fw_version}
   includes:
     - ir_tasten.h               # Seki-Tastennamen + Vollbild-Einblendung
+  on_boot:
+    priority: -100
+    then:
+      - text_sensor.template.publish: { id: ir_lern_status, state: "Aus" }
 
 esp32:
   board: esp32-s3-devkitc-1
@@ -152,6 +156,10 @@ text_sensor:
     id: ir_letzte_taste
     name: IR letzte Taste
     icon: mdi:remote
+  - platform: template
+    id: ir_lern_status           # Stand des Einlernens fuers Handy (Seite Seki)
+    name: IR Einlernen
+    icon: mdi:school
 
 switch:
   - platform: template
@@ -318,6 +326,9 @@ script:
           Color farbe = info.rfind("OK", 0) == 0 ? Color(0, 220, 0) : (info.rfind("Ueber", 0) == 0 ? Color(150, 200, 255) : Color(255, 140, 0));
           d->print(160, 200, id(ir_schrift_klein), farbe, TextAlign::CENTER, info.c_str());
           IrZugriff::senden(d);
+          char st[96];
+          snprintf(st, sizeof(st), "%d / %d · Drücke: %s · %s", s + 1, IR_SEKI_ANZAHL, IR_SEKI_NAMEN[s], info.c_str());
+          id(ir_lern_status).publish_state(st);
 
   - id: ir_lernen_ende
     mode: restart
@@ -333,6 +344,7 @@ script:
           d->print(160, 170, id(ir_schrift_klein), Color(0, 220, 0), TextAlign::CENTER,
                    fertig ? "Alle Seki-Tasten gespeichert" : "60 s keine Taste - nichts geaendert");
           IrZugriff::senden(d);
+          id(ir_lern_status).publish_state(fertig ? "Fertig – alle Tasten gespeichert" : "Abbruch – 60 s keine Taste, nichts geändert");
       - delay: 3s
       - lambda: 'global_preferences->sync();'   # gelernte Tasten gleich in den Flash
       - component.resume: anzeige_tft
