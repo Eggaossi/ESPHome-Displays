@@ -91,7 +91,11 @@ remote_receiver:
     mode:
       input: true
       pullup: true
-  dump: all
+  # Gegen Stoerungen (Log 01.12.: dauernd 0,1-0,3-ms-Pulse, echte NEC-Rahmen dadurch zerstueckelt):
+  # Pulse < 250 us verwerfen (NEC-Pulse sind 560 us), Rahmen mit <= 10 Wechseln gar nicht erst auswerten.
+  filter: 250us
+  filter_symbols: 10
+  dump: [nec, lg, samsung, rc5, rc6, sony, panasonic]
   on_nec:
     then:
       - script.execute: { id: ir_taste, protokoll: "NEC", adresse: !lambda 'return x.address;', befehl: !lambda 'return x.command;' }

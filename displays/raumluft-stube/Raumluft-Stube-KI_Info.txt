@@ -159,3 +159,9 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   NICHT lokal kompiliert (Espressif-Downloads hier gesperrt) -> GitHub-Build abwarten. NICHT am Geraet getestet.
   Naechster Schritt: Nutzer drueckt Seki-Tasten, liest Protokoll/Adr/Code vom Display, Namen in ir_tasten.h eintragen;
   danach HA-Automationen (Ereignis esphome.ir_stube) -> Kik-Player / LG.
+
+01.12.2026 ~18:50 Build 109 am Geraet: Empfaenger liefert Signal, aber STARKE STOERUNGEN (dauernd Pronto-Rahmen mit
+  0,1-0,3-ms-Pulsen, auch ohne Tastendruck). Echte NEC-Rahmen (9 ms/4,5 ms Kopf) waren dabei, aber zerstueckelt ->
+  nicht erkannt. Seki sendet offenbar LG-TV-Code (NEC, Bytes 0x20DF -> ESPHome-Adresse 0xFB04).
+  Abhilfe Software: remote_receiver filter 250us, filter_symbols 10, dump nur noch Protokolle (kein Pronto-Spam).
+  Falls weiter gestoert -> Hardware: 100 Ohm in VS + 10 uF (oder 100 nF) direkt am TSOP, Kabel weg vom Display-SPI.
