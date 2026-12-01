@@ -15,11 +15,12 @@ $cfgDatei = Join-Path $ordner 'seki_einlesen.json'
 $ausgabe  = Join-Path $ordner 'seki_tasten.txt'
 
 # Vorschlaege in dieser Reihenfolge (Enter = Vorschlag uebernehmen)
+# Seki Easy Plus, von oben nach unten / links nach rechts
 $vorschlaege = @(
-  'POWER', 'KANAL +', 'KANAL -', 'LAUTER', 'LEISER', 'STUMM',
-  '1', '2', '3', '4', '5', '6', '7', '8', '9', '0',
-  'HOCH', 'RUNTER', 'LINKS', 'RECHTS', 'OK', 'ZURUECK', 'MENU', 'INFO', 'EXIT',
-  'ROT', 'GRUEN', 'GELB', 'BLAU', 'PLAY', 'PAUSE', 'STOP', 'VOR', 'ZURUECKSP'
+  'TV EIN', 'AV', 'EIN/AUS', 'STUMM',
+  'LAUTER', 'KANAL +', 'LEISER', 'KANAL -',
+  '1', '2', '3', '4', '5', '6', '7', '8', '9',
+  'TXT', '0', 'STERN'
 )
 
 # ---------- Einstellungen laden oder abfragen ----------
