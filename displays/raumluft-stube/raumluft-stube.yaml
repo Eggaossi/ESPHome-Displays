@@ -17,6 +17,8 @@ esphome:
   project:
     name: ossi.raumluft_stube
     version: ${fw_version}
+  includes:
+    - ir_tasten.h               # Seki-Tastennamen + Vollbild-Einblendung
 
 esp32:
   board: esp32-s3-devkitc-1
@@ -71,6 +73,140 @@ wifi:
     password: !secret ota_password
 
 captive_portal:
+
+# =====================================================================
+#  IR-Empfaenger fuer die Seki-Fernbedienung (01.12.2026)
+#  TSOP4838: OUT -> GPIO39, GND, VS -> 3,3 V (NICHT 5 V)
+#  Jede Taste: Vollbild-Einblendung ca. 1,5 s (abschaltbar in HA),
+#  Text-Sensor "IR letzte Taste" und HA-Ereignis esphome.ir_stube
+#  (data: protokoll, adresse, befehl, taste) fuer Automationen.
+#  Tastennamen: ir_tasten.h. Steht hier und nicht im Design, damit es
+#  bei jedem Design bleibt (Designs brauchen nur display-id anzeige_tft).
+# =====================================================================
+remote_receiver:
+  id: ir_empfaenger
+  pin:
+    number: GPIO39
+    inverted: true
+    mode:
+      input: true
+      pullup: true
+  dump: all
+  on_nec:
+    then:
+      - script.execute: { id: ir_taste, protokoll: "NEC", adresse: !lambda 'return x.address;', befehl: !lambda 'return x.command;' }
+  on_samsung:
+    then:
+      - script.execute: { id: ir_taste, protokoll: "SAMSUNG", adresse: 0, befehl: !lambda 'return (int32_t) x.data;' }
+  on_lg:
+    then:
+      - script.execute: { id: ir_taste, protokoll: "LG", adresse: 0, befehl: !lambda 'return (int32_t) x.data;' }
+  on_rc5:
+    then:
+      - script.execute: { id: ir_taste, protokoll: "RC5", adresse: !lambda 'return x.address;', befehl: !lambda 'return x.command;' }
+  on_rc6:
+    then:
+      - script.execute: { id: ir_taste, protokoll: "RC6", adresse: !lambda 'return x.address;', befehl: !lambda 'return x.command;' }
+  on_sony:
+    then:
+      - script.execute: { id: ir_taste, protokoll: "SONY", adresse: 0, befehl: !lambda 'return (int32_t) x.data;' }
+  on_panasonic:
+    then:
+      - script.execute: { id: ir_taste, protokoll: "PANASONIC", adresse: !lambda 'return x.address;', befehl: !lambda 'return (int32_t) x.command;' }
+
+globals:
+  - id: ir_text_gross             # grosse Zeile der Einblendung
+    type: std::string
+  - id: ir_text_klein             # untere Zeile (Protokoll/Adresse/Code)
+    type: std::string
+
+text_sensor:
+  - platform: template
+    id: ir_letzte_taste
+    name: IR letzte Taste
+    icon: mdi:remote
+
+switch:
+  - platform: template
+    id: ir_einblendung_an
+    name: IR-Einblendung
+    icon: mdi:remote-tv
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+font:
+  - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
+    id: ir_schrift_gross
+    size: 64
+    glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
+    id: ir_schrift_mittel
+    size: 40
+    glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
+    id: ir_schrift_klein
+    size: 20
+    glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+
+script:
+  # Eine Taste kam an: Namen suchen, an HA melden, Einblendung zeigen
+  - id: ir_taste
+    mode: queued
+    max_runs: 5
+    parameters:
+      protokoll: string
+      adresse: int
+      befehl: int
+    then:
+      - lambda: |-
+          const char *name = ir_name(protokoll.c_str(), (uint32_t) adresse, (uint32_t) befehl);
+          char klein[48];
+          if (adresse != 0)
+            snprintf(klein, sizeof(klein), "%s  Adr 0x%04X  Code 0x%X", protokoll.c_str(), (unsigned) adresse, (unsigned) befehl);
+          else
+            snprintf(klein, sizeof(klein), "%s  Code 0x%X", protokoll.c_str(), (unsigned) befehl);
+          id(ir_text_klein) = klein;
+          id(ir_text_gross) = name != nullptr ? name : protokoll;
+          id(ir_letzte_taste).publish_state(name != nullptr ? std::string(name) : std::string(klein));
+          ESP_LOGI("ir", "Taste: %s (%s)", name != nullptr ? name : "unbekannt", klein);
+      - homeassistant.event:
+          event: esphome.ir_stube
+          data:
+            protokoll: !lambda 'return protokoll;'
+            adresse: !lambda 'return to_string(adresse);'
+            befehl: !lambda 'return to_string(befehl);'
+            taste: !lambda 'return id(ir_text_gross);'
+      - if:
+          condition:
+            switch.is_on: ir_einblendung_an
+          then:
+            - script.execute: ir_einblenden
+
+  # Vollbild-Einblendung (320x240) zeichnen und sofort senden, nach 1,5 s normales Design
+  - id: ir_einblenden
+    mode: restart
+    then:
+      - lambda: |-
+          auto *d = id(anzeige_tft);
+          const Color HINTERGRUND(5, 12, 30);
+          const Color CYAN(0, 200, 255);
+          d->fill(HINTERGRUND);
+          for (int i = 0; i < 4; i++) d->rectangle(4 + i, 4 + i, 312 - 2 * i, 232 - 2 * i, CYAN);
+          d->print(160, 32, id(ir_schrift_klein), CYAN, TextAlign::CENTER, "SEKI");
+          d->horizontal_line(40, 52, 240, Color(0, 90, 130));
+          d->horizontal_line(40, 53, 240, Color(0, 90, 130));
+          // Name gross; passt er nicht in 290 px, die mittlere Schrift
+          const char *t = id(ir_text_gross).c_str();
+          int x1, y1, b, h;
+          d->get_text_bounds(160, 122, t, id(ir_schrift_gross), TextAlign::CENTER, &x1, &y1, &b, &h);
+          if (b <= 290)
+            d->print(160, 122, id(ir_schrift_gross), Color(255, 255, 255), TextAlign::CENTER, t);
+          else
+            d->print(160, 122, id(ir_schrift_mittel), Color(255, 255, 255), TextAlign::CENTER, t);
+          d->print(160, 200, id(ir_schrift_klein), Color(120, 170, 200), TextAlign::CENTER, id(ir_text_klein).c_str());
+          IrZugriff::senden(d);
+      - delay: 1500ms
+      - component.update: anzeige_tft
 
 packages:
   anzeige: !include anzeige.yaml

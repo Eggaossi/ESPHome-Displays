@@ -138,3 +138,24 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   Die laufende Firmware prueft nur -> diese Rueckstellung EINMAL in HA (Einstellungen > Updates > Firmware GitHub)
   installieren, danach wieder automatisch. Am 23.11.2026 morgens in HA bei beiden Displays installiert (Nutzer).
   Wetterstation in HA: Build 73 "Aktuell". Nutzer 23.11.2026: "alles geht wieder" (Selbst-Update bestaetigt).
+
+01.12.2026 IR-EMPFAENGER fuer die Seki-Fernbedienung (Wunsch Nutzer: Codes lesen, spaeter ueber HA den Kik-Player steuern;
+  IR-Senden NICHT gewuenscht, Fire TV Cube empfaengt kein Fremd-IR). Hardware vom Nutzer eingebaut: TSOP4838
+  (Pin 1 OUT -> GPIO39, 2 GND, 3 VS -> 3,3 V, NICHT 5 V). Board ist ein grosser S3 mit 2x USB-C, Pinreihe rechts
+  39 38 37 36 35 0 45 47 21 20. GPIO38 = RGB-LED (v1.1), 37 evtl. Octal-PSRAM -> deshalb 39.
+  Alles in der Geraete-Datei raumluft-stube.yaml (bleibt bei jedem Design):
+  - remote_receiver GPIO39 (inverted, dump: all), on_nec/samsung/lg/rc5/rc6/sony/panasonic -> script ir_taste
+  - ir_tasten.h: Tabelle IR_TASTEN {protokoll, adresse, befehl, name} (noch LEER) + IrZugriff::senden()
+    (ruft das protected display_() ueber Member-Zeiger auf -> Bildspeicher sofort ans Display, ohne Design-lambda)
+  - Vollbild-Einblendung (Entwurf "TV-Einblendung ganzes Bild"): Rahmen cyan, "SEKI", Tastenname gross
+    (Roboto Condensed 700, 64 bzw. 40 px), unten Protokoll/Adr/Code; unbekannte Taste -> gross das Protokoll.
+    Nach 1,5 s component.update anzeige_tft (normales Design). Faellt der 15-s-Takt hinein, ist sie frueher weg.
+  - HA: Schalter "IR-Einblendung", Text-Sensor "IR letzte Taste", Ereignis esphome.ir_stube
+    (data: protokoll, adresse, befehl als Text, taste).
+  - Alle Designs + anzeige.yaml: display bekam "id: anzeige_tft" (sonst unveraendert).
+  - build.yml: Schluessel fuer "unveraendert" schliesst jetzt displays/<d>/*.h ein (sonst kein Neubau bei
+    geaenderter ir_tasten.h).
+  Geprueft: esphome config 2026.11.1 OK (lokal mit Ersatzschrift, gfonts hier gesperrt), Zugriffstrick per g++.
+  NICHT lokal kompiliert (Espressif-Downloads hier gesperrt) -> GitHub-Build abwarten. NICHT am Geraet getestet.
+  Naechster Schritt: Nutzer drueckt Seki-Tasten, liest Protokoll/Adr/Code vom Display, Namen in ir_tasten.h eintragen;
+  danach HA-Automationen (Ereignis esphome.ir_stube) -> Kik-Player / LG.

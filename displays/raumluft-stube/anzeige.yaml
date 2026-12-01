@@ -173,6 +173,7 @@ sensor:
 # Display Konfiguration
 display:
   - platform: ili9xxx
+    id: anzeige_tft          # gebraucht fuer die IR-Einblendung (Geraete-Datei)
     model: ST7789v
     cs_pin: GPIO7
     dc_pin: GPIO15

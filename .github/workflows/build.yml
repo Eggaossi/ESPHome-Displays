@@ -93,7 +93,7 @@ jobs:
               python3 tools/design_aktivieren.py displays/$d designs/anzeige_$DES.yaml
             fi
             LAGER=fw/$d/lager/${DES:-ohne}
-            SCHLUESSEL=$(cat displays/$d/$d.yaml displays/$d/anzeige.yaml | sha256sum | cut -c1-16)
+            SCHLUESSEL=$(cat displays/$d/$d.yaml displays/$d/anzeige.yaml $(ls displays/$d/*.h 2>/dev/null) | sha256sum | cut -c1-16)
             if [ -f $LAGER/schluessel.txt ] && [ "$(cat $LAGER/schluessel.txt)" = "$SCHLUESSEL" ] && [ -f $LAGER/firmware.ota.bin ]; then
               NR=$(cat $LAGER/build.txt)
               echo "$d: $DES unveraendert, Firmware von Build $NR wird freigegeben (kein Neubau)"
