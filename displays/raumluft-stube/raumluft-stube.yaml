@@ -64,6 +64,14 @@ interval:
             update.is_available: fw_update
           then:
             - update.perform: fw_update
+  # IR-Einlern-Modus: nach 60 s ohne Taste abbrechen (gelernte Tasten bleiben dann wie vorher)
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            lambda: 'return id(ir_lern_schritt) >= 0 && millis() - id(ir_lern_zeit) > 60000;'
+          then:
+            - script.execute: ir_lernen_ende
 
 wifi:
   ssid: !secret wifi_ssid
@@ -121,6 +129,23 @@ globals:
     type: std::string
   - id: ir_text_klein             # untere Zeile (Protokoll/Adresse/Code)
     type: std::string
+  # Einlern-Modus: die 20 Seki-Tasten (Namen in ir_tasten.h), Code = Adresse<<16 | Befehl (NEC)
+  - id: ir_gelernt
+    type: std::array<uint32_t, 20>
+    restore_value: true
+  - id: ir_lern_puffer            # waehrend des Einlernens, erst bei FERTIG nach ir_gelernt
+    type: std::array<uint32_t, 20>
+  - id: ir_lern_schritt           # -1 = aus, sonst Nummer der gesuchten Taste
+    type: int
+    initial_value: '-1'
+  - id: ir_lern_zeit              # millis() der letzten Aktivitaet (Abbruch nach 60 s)
+    type: uint32_t
+    initial_value: '0'
+  - id: ir_lern_info              # Zeile unten auf dem Einlern-Bild
+    type: std::string
+  - id: ir_verbraucht             # Taste wurde vom Einlern-Modus geschluckt
+    type: bool
+    initial_value: 'false'
 
 text_sensor:
   - platform: template
@@ -135,6 +160,13 @@ switch:
     icon: mdi:remote-tv
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
+
+button:
+  - platform: template
+    name: IR-Tasten einlernen
+    icon: mdi:remote
+    on_press:
+      - script.execute: ir_lernen_start
 
 font:
   - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
@@ -151,7 +183,7 @@ font:
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 
 script:
-  # Eine Taste kam an: Namen suchen, an HA melden, Einblendung zeigen
+  # Eine Taste kam an: im Einlern-Modus speichern, sonst Namen suchen, an HA melden, einblenden
   - id: ir_taste
     mode: queued
     max_runs: 2
@@ -161,7 +193,26 @@ script:
       befehl: int
     then:
       - lambda: |-
+          id(ir_verbraucht) = false;
+          uint32_t code = (((uint32_t) adresse & 0xFFFF) << 16) | ((uint32_t) befehl & 0xFFFF);
+          // ---- Einlern-Modus ----
+          int s = id(ir_lern_schritt);
+          if (s >= 0 && s < IR_SEKI_ANZAHL) {
+            id(ir_verbraucht) = true;
+            id(ir_lern_zeit) = millis();
+            if (protokoll != "NEC") { id(ir_lern_info) = "Kein NEC-Code - nochmal"; return; }
+            for (int i = 0; i < s; i++) {
+              if (id(ir_lern_puffer)[i] == code) { id(ir_lern_info) = std::string("Schon belegt: ") + IR_SEKI_NAMEN[i]; return; }
+            }
+            id(ir_lern_puffer)[s] = code;
+            id(ir_lern_info) = std::string("OK: ") + IR_SEKI_NAMEN[s];
+            ESP_LOGI("ir", "Gelernt %d/%d: %s = 0x%08X", s + 1, IR_SEKI_ANZAHL, IR_SEKI_NAMEN[s], (unsigned) code);
+            id(ir_lern_schritt) = s + 1;
+            return;
+          }
+          // ---- normaler Betrieb ----
           const char *name = ir_name(protokoll.c_str(), (uint32_t) adresse, (uint32_t) befehl);
+          if (name == nullptr && protokoll == "NEC") name = ir_seki_name(id(ir_gelernt), code);
           char klein[48];
           if (adresse != 0)
             snprintf(klein, sizeof(klein), "%s  Adr 0x%04X  Code 0x%X", protokoll.c_str(), (unsigned) adresse, (unsigned) befehl);
@@ -171,18 +222,30 @@ script:
           id(ir_text_gross) = name != nullptr ? name : protokoll;
           id(ir_letzte_taste).publish_state(name != nullptr ? std::string(name) : std::string(klein));
           ESP_LOGI("ir", "Taste: %s (%s)", name != nullptr ? name : "unbekannt", klein);
-      - homeassistant.event:
-          event: esphome.ir_stube
-          data:
-            protokoll: !lambda 'return protokoll;'
-            adresse: !lambda 'return to_string(adresse);'
-            befehl: !lambda 'return to_string(befehl);'
-            taste: !lambda 'return id(ir_text_gross);'
       - if:
           condition:
-            switch.is_on: ir_einblendung_an
+            lambda: 'return id(ir_verbraucht);'
           then:
-            - script.execute: ir_einblenden
+            - if:
+                condition:
+                  lambda: 'return id(ir_lern_schritt) >= IR_SEKI_ANZAHL;'
+                then:
+                  - script.execute: ir_lernen_ende
+                else:
+                  - script.execute: ir_lern_zeigen
+          else:
+            - homeassistant.event:
+                event: esphome.ir_stube
+                data:
+                  protokoll: !lambda 'return protokoll;'
+                  adresse: !lambda 'return to_string(adresse);'
+                  befehl: !lambda 'return to_string(befehl);'
+                  taste: !lambda 'return id(ir_text_gross);'
+            - if:
+                condition:
+                  switch.is_on: ir_einblendung_an
+                then:
+                  - script.execute: ir_einblenden
 
   # Vollbild-Einblendung (320x240) zeichnen und sofort senden, nach 1,5 s normales Design
   - id: ir_einblenden
@@ -190,24 +253,77 @@ script:
     then:
       - lambda: |-
           auto *d = id(anzeige_tft);
-          const Color HINTERGRUND(5, 12, 30);
           const Color CYAN(0, 200, 255);
-          d->fill(HINTERGRUND);
+          d->fill(Color(5, 12, 30));
           for (int i = 0; i < 4; i++) d->rectangle(4 + i, 4 + i, 312 - 2 * i, 232 - 2 * i, CYAN);
           d->print(160, 32, id(ir_schrift_klein), CYAN, TextAlign::CENTER, "SEKI");
           d->horizontal_line(40, 52, 240, Color(0, 90, 130));
           d->horizontal_line(40, 53, 240, Color(0, 90, 130));
-          // Name gross; passt er nicht in 290 px, die mittlere Schrift
           const char *t = id(ir_text_gross).c_str();
           int x1, y1, b, h;
           d->get_text_bounds(160, 122, t, id(ir_schrift_gross), TextAlign::CENTER, &x1, &y1, &b, &h);
-          if (b <= 290)
-            d->print(160, 122, id(ir_schrift_gross), Color(255, 255, 255), TextAlign::CENTER, t);
-          else
-            d->print(160, 122, id(ir_schrift_mittel), Color(255, 255, 255), TextAlign::CENTER, t);
+          d->print(160, 122, b <= 290 ? id(ir_schrift_gross) : id(ir_schrift_mittel), Color(255, 255, 255), TextAlign::CENTER, t);
           d->print(160, 200, id(ir_schrift_klein), Color(120, 170, 200), TextAlign::CENTER, id(ir_text_klein).c_str());
           IrZugriff::senden(d);
       - delay: 1500ms
+      - if:
+          condition:
+            lambda: 'return id(ir_lern_schritt) < 0;'
+          then:
+            - component.update: anzeige_tft
+
+  # ---- Einlern-Modus (Knopf "IR-Tasten einlernen" in HA) ----
+  - id: ir_lernen_start
+    then:
+      - script.stop: ir_einblenden
+      - component.suspend: anzeige_tft
+      - lambda: |-
+          id(ir_lern_schritt) = 0;
+          id(ir_lern_zeit) = millis();
+          id(ir_lern_info) = "Seki auf den Melder richten";
+      - script.execute: ir_lern_zeigen
+
+  - id: ir_lern_zeigen
+    mode: restart
+    then:
+      - lambda: |-
+          int s = id(ir_lern_schritt);
+          if (s < 0 || s >= IR_SEKI_ANZAHL) return;
+          auto *d = id(anzeige_tft);
+          const Color GELB(255, 200, 0);
+          d->fill(Color(20, 12, 0));
+          for (int i = 0; i < 4; i++) d->rectangle(4 + i, 4 + i, 312 - 2 * i, 232 - 2 * i, GELB);
+          char kopf[32];
+          snprintf(kopf, sizeof(kopf), "EINLERNEN  %d / %d", s + 1, IR_SEKI_ANZAHL);
+          d->print(160, 32, id(ir_schrift_klein), GELB, TextAlign::CENTER, kopf);
+          d->horizontal_line(40, 52, 240, Color(130, 90, 0));
+          d->print(160, 74, id(ir_schrift_klein), Color(200, 200, 200), TextAlign::CENTER, "Druecke:");
+          const char *t = IR_SEKI_NAMEN[s];
+          int x1, y1, b, h;
+          d->get_text_bounds(160, 130, t, id(ir_schrift_gross), TextAlign::CENTER, &x1, &y1, &b, &h);
+          d->print(160, 130, b <= 290 ? id(ir_schrift_gross) : id(ir_schrift_mittel), Color(255, 255, 255), TextAlign::CENTER, t);
+          const std::string &info = id(ir_lern_info);
+          Color farbe = info.rfind("OK", 0) == 0 ? Color(0, 220, 0) : Color(255, 140, 0);
+          d->print(160, 200, id(ir_schrift_klein), farbe, TextAlign::CENTER, info.c_str());
+          IrZugriff::senden(d);
+
+  - id: ir_lernen_ende
+    mode: restart
+    then:
+      - lambda: |-
+          bool fertig = id(ir_lern_schritt) >= IR_SEKI_ANZAHL;
+          id(ir_lern_schritt) = -1;
+          if (fertig) id(ir_gelernt) = id(ir_lern_puffer);
+          auto *d = id(anzeige_tft);
+          d->fill(Color(0, 20, 0));
+          for (int i = 0; i < 4; i++) d->rectangle(4 + i, 4 + i, 312 - 2 * i, 232 - 2 * i, Color(0, 220, 0));
+          d->print(160, 100, id(ir_schrift_gross), Color(255, 255, 255), TextAlign::CENTER, fertig ? "FERTIG" : "ABBRUCH");
+          d->print(160, 170, id(ir_schrift_klein), Color(0, 220, 0), TextAlign::CENTER,
+                   fertig ? "Alle Seki-Tasten gespeichert" : "60 s keine Taste - nichts geaendert");
+          IrZugriff::senden(d);
+      - delay: 3s
+      - lambda: 'global_preferences->sync();'   # gelernte Tasten gleich in den Flash
+      - component.resume: anzeige_tft
       - component.update: anzeige_tft
 
 packages:

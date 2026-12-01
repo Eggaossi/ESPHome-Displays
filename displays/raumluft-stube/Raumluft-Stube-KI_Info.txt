@@ -177,3 +177,13 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   Ursache: jeder Druck kam doppelt (on_lg UND on_nec) -> 2x Einblendung zeichnen (je ~130 ms Vollbild ueber SPI),
   remote_receiver 220 ms blockiert. Abhilfe: on_lg + LG-Dump entfernt (LG ist NEC), ir_taste max_runs 2.
   Vollbild-Uebertragung selbst bleibt ~130 ms (320x240). NICHT am Geraet getestet.
+
+01.12.2026 ~20:40 Nutzer genervt vom PowerShell-Skript (Token, "Nichts Neues" bei gleichem Code) und vom Log ->
+  EINLERN-MODUS IM GERAET (ohne PC): HA-Knopf "IR-Tasten einlernen". Display (Rahmen gelb) zeigt "EINLERNEN n/20",
+  "Druecke: <Taste>", unten OK/Schon belegt/Kein NEC. Reihenfolge IR_SEKI_NAMEN in ir_tasten.h (Seki Easy Plus,
+  20 Tasten: TV EIN, AV, EIN/AUS, STUMM, LAUTER, KANAL +, LEISER, KANAL -, 1-9, TXT, 0, STERN).
+  Gelernt wird in ir_lern_puffer, erst bei FERTIG nach ir_gelernt (globals restore_value, std::array<uint32_t,20>,
+  Code = Adr<<16|Befehl) + global_preferences->sync(). 60 s keine Taste -> ABBRUCH, alte Codes bleiben.
+  Display waehrend des Einlernens per component.suspend angehalten, danach resume + update.
+  Normalbetrieb: Name aus IR_TASTEN, sonst aus den gelernten Seki-Codes -> Einblendung, Sensor, Ereignis mit Namen.
+  esphome config OK. NICHT kompiliert hier, NICHT am Geraet. seki_einlesen.ps1 nicht mehr noetig.

@@ -40,3 +40,18 @@ struct IrZugriff : esphome::ili9xxx::ILI9XXXDisplay {
     (d->*f)();
   }
 };
+
+// ---- Seki Easy Plus: Tasten fuer den Einlern-Modus (HA-Knopf "IR-Tasten einlernen") ----
+// Reihenfolge = Reihenfolge auf dem Display beim Einlernen (von oben nach unten).
+// Die gelernten Codes stehen im Geraet (Flash), nicht hier.
+static const int IR_SEKI_ANZAHL = 20;
+static const char *const IR_SEKI_NAMEN[IR_SEKI_ANZAHL] = {
+    "TV EIN", "AV", "EIN/AUS", "STUMM", "LAUTER", "KANAL +", "LEISER", "KANAL -",
+    "1", "2", "3", "4", "5", "6", "7", "8", "9", "TXT", "0", "STERN"};
+
+// Name einer gelernten Seki-Taste (Code = Adresse<<16 | Befehl) oder nullptr
+template<typename T> inline const char *ir_seki_name(const T &gelernt, uint32_t code) {
+  for (int i = 0; i < IR_SEKI_ANZAHL; i++)
+    if (gelernt[i] != 0 && gelernt[i] == code) return IR_SEKI_NAMEN[i];
+  return nullptr;
+}
