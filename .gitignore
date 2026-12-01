@@ -4,3 +4,5 @@ __pycache__/
 *.whl
 fonts/*.ttf
 displays/*/fonts/
+tools/seki_einlesen.json
+tools/seki_tasten.txt

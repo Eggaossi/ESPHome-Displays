@@ -165,3 +165,9 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   nicht erkannt. Seki sendet offenbar LG-TV-Code (NEC, Bytes 0x20DF -> ESPHome-Adresse 0xFB04).
   Abhilfe Software: remote_receiver filter 250us, filter_symbols 10, dump nur noch Protokolle (kein Pronto-Spam).
   Falls weiter gestoert -> Hardware: 100 Ohm in VS + 10 uF (oder 100 nF) direkt am TSOP, Kabel weg vom Display-SPI.
+
+01.12.2026 tools/seki_einlesen.ps1 (Wunsch Nutzer: alle Seki-Tasten per PowerShell einlesen): fragt per HA-REST-API
+  den Sensor *ir_letzte_taste* ab, je Taste Name bestaetigen (Vorschlagsliste, Enter = Vorschlag, "-" = auslassen,
+  "fertig"), schreibt Zeilen fuer IR_TASTEN in seki_tasten.txt + Zwischenablage. HA-Adresse/Token in
+  tools/seki_einlesen.json (in .gitignore). Gleiche Taste zweimal -> kein Zustandswechsel, Skript fragt nach 20 s nach.
+  NICHT ausgefuehrt/getestet (kein PowerShell hier). Ergebnis-Zeilen schickt der Nutzer -> in ir_tasten.h eintragen.
