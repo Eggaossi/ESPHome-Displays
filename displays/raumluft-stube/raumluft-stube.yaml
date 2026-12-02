@@ -122,7 +122,7 @@ remote_receiver:
   filter: 250us
   filter_symbols: 10
   # LG-Fernseher-Codes sind NEC -> nur der NEC-Decoder meldet sie (vorher LG + NEC = doppelt, langsam)
-  dump: [nec, samsung, samsung36, rc5, rc6, sony, panasonic, jvc, rca]
+  dump: [nec, samsung, samsung36, rc5, rc6, sony, panasonic, jvc]
   on_nec:
     then:
       - script.execute: { id: ir_taste, protokoll: "NEC", adresse: !lambda 'return x.address;', befehl: !lambda 'return x.command;' }
@@ -147,9 +147,6 @@ remote_receiver:
   on_jvc:
     then:
       - script.execute: { id: ir_taste, protokoll: "JVC", adresse: 0, befehl: !lambda 'return (int32_t) x.data;' }
-  on_rca:
-    then:
-      - script.execute: { id: ir_taste, protokoll: "RCA", adresse: !lambda 'return x.address;', befehl: !lambda 'return x.command;' }
   # alle anderen Fernbedienungen: Rohzeiten -> Code; kommt nur zum Zug, wenn kein Protokoll oben passte (ir_roh_pruefen)
   on_raw:
     then:

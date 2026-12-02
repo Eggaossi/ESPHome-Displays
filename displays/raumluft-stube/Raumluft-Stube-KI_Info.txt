@@ -205,7 +205,7 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
 
 02.12.2026 ALLE FERNBEDIENUNGEN (Wunsch Nutzer: "Alllllle Fernbedienungen soll es erkennen"; Anlass: Seki-Kanaltasten mit
   VU+-Codes angelernt, Einlernen nahm nur NEC und setzte bei anderem Protokoll die 10 s zurueck -> haengen):
-  - zusaetzlich on_samsung36, on_jvc, on_rca; dazu on_raw: ir_roh_code() (ir_tasten.h) setzt Rohzeiten in Bits um
+  - zusaetzlich on_samsung36, on_jvc (on_rca gibt es nicht); dazu on_raw: ir_roh_code() (ir_tasten.h) setzt Rohzeiten in Bits um
     (Pulsabstand / Pulsbreite / Manchester-Einheiten, nur erster Rahmen, Kopf weg) und hasht sie (FNV-1a).
     Script ir_roh_pruefen wartet 150 ms; kam in der Zeit kein bekanntes Protokoll (ir_dekodiert_zeit), geht die Taste
     als Protokoll "ROH" (adresse 0, befehl = Hash) weiter -> Einblendung, HA-Ereignis, App.
