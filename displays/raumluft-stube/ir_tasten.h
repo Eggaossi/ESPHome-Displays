@@ -104,3 +104,55 @@ inline uint32_t ir_roh_code(const std::vector<int32_t> &t) {
   if (bits < 8) return 0;
   return h == 0 ? 1 : h;
 }
+
+// ---- Eigene Decoder fuer Rohsignale (wenn ESPHome nichts erkannt hat) ----
+// RC6 Modus 6A (z.B. VU+, Microsoft MCE): Kopf 6T an / 2T aus, Startbit, 3 Modusbits, Trailer (2T), dann 16-32 Datenbits,
+// Manchester mit T = 444 us. Ergebnis: daten (z.B. 0x8052 9 00C), bits. Toggle (Bit 15 bei 32 Bit) macht der Aufrufer weg.
+inline bool ir_rc6a(const std::vector<int32_t> &t, uint32_t &daten, int &bits) {
+  const int32_t T = 444;
+  size_t i = 0;
+  while (i + 1 < t.size() && !(t[i] > 4 * T && t[i] < 8 * T && t[i + 1] < 0 && -t[i + 1] > T * 3 / 2 && -t[i + 1] < 3 * T)) i++;
+  if (i + 1 >= t.size()) return false;
+  std::vector<uint8_t> lv;   // Halbbits: 1 = Licht
+  for (size_t k = i + 2; k < t.size(); k++) {
+    int32_t a = t[k] < 0 ? -t[k] : t[k];
+    if (t[k] < -5000) break;
+    int n = (a + T / 2) / T;
+    if (n < 1 || n > 4) break;
+    for (int j = 0; j < n; j++) lv.push_back(t[k] > 0 ? 1 : 0);
+  }
+  size_t p = 0;
+  auto bit = [&](int w) -> int {
+    if (p + 2 * w > lv.size()) { if (p + w <= lv.size() && lv[p] == 1) { p += 2 * w; return 1; } return -1; }
+    bool a1 = true, a0 = true, b1 = true, b0 = true;
+    for (int j = 0; j < w; j++) { a1 &= lv[p + j] == 1; a0 &= lv[p + j] == 0; b1 &= lv[p + w + j] == 1; b0 &= lv[p + w + j] == 0; }
+    p += 2 * w;
+    if (a1 && b0) return 1;
+    if (a0 && b1) return 0;
+    return -2;
+  };
+  if (bit(1) != 1) return false;                       // Startbit
+  int modus = 0;
+  for (int j = 0; j < 3; j++) { int b = bit(1); if (b < 0) return false; modus = (modus << 1) | b; }
+  if (modus != 6) return false;
+  if (bit(2) < 0) return false;                        // Trailer
+  daten = 0; bits = 0;
+  while (bits < 32) { int b = bit(1); if (b < 0) break; daten = (daten << 1) | (uint32_t) b; bits++; }
+  return bits == 32 || bits == 24 || bits == 20;   // nur volle Laengen, abgeschnittene Rahmen ergeben sonst falsche Codes
+}
+
+// NEC tolerant (Stoerung vor dem Kopf erlaubt): Kopf ~9 ms an / ~4,5 ms aus, 32 Bit, LSB zuerst.
+// adresse/befehl wie ESPHome (erste/zweite 16 Bit, z.B. LG 0xFB04 / 0xF708).
+inline bool ir_nec_tolerant(const std::vector<int32_t> &t, uint16_t &adresse, uint16_t &befehl) {
+  size_t i = 0;
+  while (i + 1 < t.size() && !(t[i] > 7000 && t[i] < 11000 && t[i + 1] < -3500 && t[i + 1] > -5500)) i++;
+  if (i + 1 + 64 >= t.size()) return false;
+  uint32_t d = 0;
+  for (int b = 0; b < 32; b++) {
+    int32_t m = t[i + 2 + 2 * b], s = -t[i + 3 + 2 * b];
+    if (m < 300 || m > 900 || s < 300 || s > 2200) return false;
+    if (s > 1100) d |= (1u << b);
+  }
+  adresse = d & 0xFFFF; befehl = d >> 16;
+  return true;
+}

@@ -152,6 +152,18 @@ remote_receiver:
     then:
       - lambda: |-
           uint32_t c = ir_roh_code(x);
+          // eigene Decoder zuerst: RC6-6A (VU+), NEC mit Stoerung davor; sonst bleibt es "ROH"
+          uint32_t d; int nb; uint16_t na, nc;
+          if (ir_rc6a(x, d, nb)) {
+            id(ir_roh_proto) = "RC6A";
+            id(ir_roh_adr) = nb >= 32 ? (int) (d >> 16) : 0;
+            id(ir_roh_bef) = nb >= 32 ? (int) (d & 0x7FFF) : (int) d;   // Bit 15 = Toggle, springt bei jedem Druck
+            c = 1;
+          } else if (ir_nec_tolerant(x, na, nc)) {
+            id(ir_roh_proto) = "NEC"; id(ir_roh_adr) = na; id(ir_roh_bef) = nc; c = 1;
+          } else if (c != 0) {
+            id(ir_roh_proto) = "ROH"; id(ir_roh_adr) = 0; id(ir_roh_bef) = (int) c;
+          }
           if (c != 0) {
             id(ir_roh_wert) = c; id(ir_roh_zeit) = millis();
             std::string t;   // erster Rahmen, in 10 us
@@ -184,6 +196,12 @@ globals:
     initial_value: '0'
   - id: ir_roh_text               # Rohzeiten der letzten unbekannten Taste (fuer Sensor IR Rohdaten + Log)
     type: std::string
+  - id: ir_roh_proto              # Ergebnis der eigenen Decoder: RC6A / NEC / ROH
+    type: std::string
+  - id: ir_roh_adr
+    type: int
+  - id: ir_roh_bef
+    type: int
   - id: ir_roh_zeit
     type: uint32_t
     initial_value: '0'
@@ -251,11 +269,14 @@ script:
             lambda: 'return id(ir_roh_wert) != 0 && millis() - id(ir_dekodiert_zeit) > 300 && millis() - id(ir_roh_zeit) < 400;'
           then:
             - lambda: |-
-                ESP_LOGI("ir", "ROH %08X: %s", (unsigned) id(ir_roh_wert), id(ir_roh_text).c_str());
-                std::string t = id(ir_roh_text);
-                if (t.size() > 250) t = t.substr(0, 250);
-                id(ir_rohdaten).publish_state(t);
-            - script.execute: { id: ir_taste, protokoll: "ROH", adresse: 0, befehl: !lambda 'uint32_t c = id(ir_roh_wert); id(ir_roh_wert) = 0; return (int32_t) c;' }
+                ESP_LOGI("ir", "%s %X %X: %s", id(ir_roh_proto).c_str(), id(ir_roh_adr), id(ir_roh_bef), id(ir_roh_text).c_str());
+                if (id(ir_roh_proto) == "ROH") {   // nur wirklich unbekannte Signale in den Sensor
+                  std::string t = id(ir_roh_text);
+                  if (t.size() > 250) t = t.substr(0, 250);
+                  id(ir_rohdaten).publish_state(t);
+                }
+                id(ir_roh_wert) = 0;
+            - script.execute: { id: ir_taste, protokoll: !lambda 'return id(ir_roh_proto);', adresse: !lambda 'return id(ir_roh_adr);', befehl: !lambda 'return id(ir_roh_bef);' }
   # Eine Taste kam an: im Einlern-Modus speichern, sonst Namen suchen, an HA melden, einblenden
   - id: ir_taste
     mode: queued

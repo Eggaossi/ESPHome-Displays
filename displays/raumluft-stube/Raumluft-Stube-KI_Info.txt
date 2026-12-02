@@ -216,3 +216,11 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   Dazu Sensor "IR Rohdaten" (text_sensor.stube_co_ossi_stube_ir_rohdaten vermutlich): Rohzeiten der letzten ROH-Taste in
   10 us (+ Licht, - Pause), max 250 Zeichen; voll im Log ("ROH xxxxxxxx: ..."). Zweck: Protokoll der VU+-FB bestimmen,
   dann richtigen Decoder einbauen. Danach Sensor wieder entfernen.
+
+02.12.2026 VU+ bestimmt (Rohdaten aus HA-Verlauf vom Nutzer): RC6 Modus 6A, 32 Bit, T=444 us, obere 16 Bit 0x8052,
+  Bit 15 = Toggle (springt je Druck), Tastencode in den unteren Bits (0x00, 0x01, 0x0C ...). ESPHome-RC6 kann nur Modus 0.
+  Eigene Decoder in ir_tasten.h, laufen im on_raw: ir_rc6a() -> Protokoll "RC6A", adresse = Bits 31-16, befehl = Bits 14-0;
+  ir_nec_tolerant() -> "NEC" (Stoerpulse vor dem 9-ms-Kopf, im Verlauf kamen LG-Codes so als ROH). Sonst "ROH" wie bisher.
+  ir_roh_pruefen gibt das Ergebnis nach 150 ms weiter, wenn ESPHome selbst nichts erkannt hat. Sensor IR Rohdaten nur
+  noch bei echtem ROH. ACHTUNG: am Melder als ROH gelernte VU+-Tasten (Kanal +/-) neu einlernen (Code aendert sich).
+  Decoder in Python an den Verlaufsdaten geprueft, NICHT am Geraet.
