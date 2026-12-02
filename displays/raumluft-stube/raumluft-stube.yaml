@@ -68,14 +68,28 @@ interval:
             update.is_available: fw_update
           then:
             - update.perform: fw_update
-  # IR-Einlern-Modus: nach 60 s ohne Taste abbrechen (gelernte Tasten bleiben dann wie vorher)
+  # IR-Einlern-Modus: jede Sekunde Countdown zeigen; 10 s ohne Signal = Taste sendet nichts -> automatisch weiter
   - interval: 1s
     then:
       - if:
           condition:
-            lambda: 'return id(ir_lern_schritt) >= 0 && millis() - id(ir_lern_zeit) > 60000;'
+            lambda: 'return id(ir_lern_schritt) >= 0;'
           then:
-            - script.execute: ir_lernen_ende
+            - lambda: |-
+                if (millis() - id(ir_lern_zeit) > 10000) {
+                  int s = id(ir_lern_schritt);
+                  id(ir_lern_puffer)[s] = 0;
+                  id(ir_lern_info) = std::string("Nichts gekommen - ") + IR_SEKI_NAMEN[s] + " frei";
+                  id(ir_lern_schritt) = s + 1;
+                  id(ir_lern_zeit) = millis();
+                }
+            - if:
+                condition:
+                  lambda: 'return id(ir_lern_schritt) >= IR_SEKI_ANZAHL;'
+                then:
+                  - script.execute: ir_lernen_ende
+                else:
+                  - script.execute: ir_lern_zeigen
 
 wifi:
   ssid: !secret wifi_ssid
@@ -142,7 +156,7 @@ globals:
   - id: ir_lern_schritt           # -1 = aus, sonst Nummer der gesuchten Taste
     type: int
     initial_value: '-1'
-  - id: ir_lern_zeit              # millis() der letzten Aktivitaet (Abbruch nach 60 s)
+  - id: ir_lern_zeit              # millis() der letzten Taste (10 s ohne Signal = weiter)
     type: uint32_t
     initial_value: '0'
   - id: ir_lern_info              # Zeile unten auf dem Einlern-Bild
@@ -188,7 +202,7 @@ font:
   - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
     id: ir_schrift_klein
     size: 20
-    glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+    glyphs: " +-.:/?!0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 
 script:
   # Eine Taste kam an: im Einlern-Modus speichern, sonst Namen suchen, an HA melden, einblenden
@@ -209,16 +223,15 @@ script:
             id(ir_verbraucht) = true;
             id(ir_lern_zeit) = millis();
             if (protokoll != "NEC") { id(ir_lern_info) = "Kein NEC-Code - nochmal"; return; }
-            // vorige Taste nochmal = aktuelle Taste ueberspringen (z.B. AV sendet nichts)
-            if (s > 0 && id(ir_lern_puffer)[s - 1] == code) {
-              id(ir_lern_puffer)[s] = 0;
-              id(ir_lern_info) = std::string("Uebersprungen: ") + IR_SEKI_NAMEN[s];
-              ESP_LOGI("ir", "Uebersprungen %d/%d: %s", s + 1, IR_SEKI_ANZAHL, IR_SEKI_NAMEN[s]);
-              id(ir_lern_schritt) = s + 1;
-              return;
-            }
+            // gleicher Code wie eine schon gelernte Taste (z.B. Seki: EIN/AUS = TV) -> nicht doppelt, automatisch weiter
             for (int i = 0; i < s; i++) {
-              if (id(ir_lern_puffer)[i] == code) { id(ir_lern_info) = std::string("Schon belegt: ") + IR_SEKI_NAMEN[i]; return; }
+              if (id(ir_lern_puffer)[i] == code) {
+                id(ir_lern_puffer)[s] = 0;
+                id(ir_lern_info) = std::string("Gleich wie ") + IR_SEKI_NAMEN[i] + " - weiter";
+                ESP_LOGI("ir", "Doppelt %d/%d: %s = %s", s + 1, IR_SEKI_ANZAHL, IR_SEKI_NAMEN[s], IR_SEKI_NAMEN[i]);
+                id(ir_lern_schritt) = s + 1;
+                return;
+              }
             }
             id(ir_lern_puffer)[s] = code;
             id(ir_lern_info) = std::string("OK: ") + IR_SEKI_NAMEN[s];
@@ -318,12 +331,13 @@ script:
           int x1, y1, b, h;
           d->get_text_bounds(160, 130, t, id(ir_schrift_gross), TextAlign::CENTER, &x1, &y1, &b, &h);
           d->print(160, 130, b <= 290 ? id(ir_schrift_gross) : id(ir_schrift_mittel), Color(255, 255, 255), TextAlign::CENTER, t);
-          if (s > 0) {
-            std::string hilfe = std::string("Geht nicht? ") + IR_SEKI_NAMEN[s - 1] + " = ueberspringen";
-            d->print(160, 172, id(ir_schrift_klein), Color(150, 150, 150), TextAlign::CENTER, hilfe.c_str());
-          }
+          int rest = 10 - (int) ((millis() - id(ir_lern_zeit)) / 1000);
+          if (rest < 0) rest = 0;
+          char hilfe[48];
+          snprintf(hilfe, sizeof(hilfe), "Sendet nichts? Weiter in %d s", rest);
+          d->print(160, 172, id(ir_schrift_klein), Color(150, 150, 150), TextAlign::CENTER, hilfe);
           const std::string &info = id(ir_lern_info);
-          Color farbe = info.rfind("OK", 0) == 0 ? Color(0, 220, 0) : (info.rfind("Ueber", 0) == 0 ? Color(150, 200, 255) : Color(255, 140, 0));
+          Color farbe = info.rfind("OK", 0) == 0 ? Color(0, 220, 0) : (info.rfind("Gleich", 0) == 0 || info.rfind("Nichts", 0) == 0 ? Color(150, 200, 255) : Color(255, 140, 0));
           d->print(160, 200, id(ir_schrift_klein), farbe, TextAlign::CENTER, info.c_str());
           IrZugriff::senden(d);
           char st[96];
@@ -334,17 +348,22 @@ script:
     mode: restart
     then:
       - lambda: |-
-          bool fertig = id(ir_lern_schritt) >= IR_SEKI_ANZAHL;
+          // Ende kommt nur nach der letzten Taste; gespeichert wird, wenn mindestens eine Taste gelernt ist
+          int anzahl = 0;
+          for (int i = 0; i < IR_SEKI_ANZAHL; i++) if (id(ir_lern_puffer)[i] != 0) anzahl++;
+          bool fertig = anzahl > 0;
           id(ir_lern_schritt) = -1;
           if (fertig) id(ir_gelernt) = id(ir_lern_puffer);
+          char zeile[40];
+          snprintf(zeile, sizeof(zeile), "%d Tasten gespeichert", anzahl);
           auto *d = id(anzeige_tft);
           d->fill(Color(0, 20, 0));
           for (int i = 0; i < 4; i++) d->rectangle(4 + i, 4 + i, 312 - 2 * i, 232 - 2 * i, Color(0, 220, 0));
-          d->print(160, 100, id(ir_schrift_gross), Color(255, 255, 255), TextAlign::CENTER, fertig ? "FERTIG" : "ABBRUCH");
+          d->print(160, 100, id(ir_schrift_gross), Color(255, 255, 255), TextAlign::CENTER, fertig ? "FERTIG" : "LEER");
           d->print(160, 170, id(ir_schrift_klein), Color(0, 220, 0), TextAlign::CENTER,
-                   fertig ? "Alle Seki-Tasten gespeichert" : "60 s keine Taste - nichts geaendert");
+                   fertig ? zeile : "Keine Taste kam an - nichts geaendert");
           IrZugriff::senden(d);
-          id(ir_lern_status).publish_state(fertig ? "Fertig – alle Tasten gespeichert" : "Abbruch – 60 s keine Taste, nichts geändert");
+          id(ir_lern_status).publish_state(fertig ? std::string("Fertig – ") + zeile : std::string("Keine Taste kam an – nichts geändert"));
       - delay: 3s
       - lambda: 'global_preferences->sync();'   # gelernte Tasten gleich in den Flash
       - component.resume: anzeige_tft

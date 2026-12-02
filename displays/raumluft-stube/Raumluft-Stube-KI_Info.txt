@@ -194,3 +194,11 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
 
 01.12.2026 Text-Sensor "IR Einlernen" (ir_lern_status) fuers Handy: "n / 20 · Drücke: X · <Info>", am Ende "Fertig ..." bzw.
   "Abbruch ...", nach dem Start "Aus" (on_boot). Steht auf der Handy-Seite Seki (Repo HA-Konfiguration). NICHT am Geraet.
+
+02.12.2026 Einlernen idiotensicher (Nutzer hing bei EIN/AUS = gleicher Code wie TV, AV sendet nichts -> kein Weg weiter):
+  - gleicher Code wie schon gelernte Taste -> aktuelle Taste frei (0), automatisch weiter ("Gleich wie X - weiter")
+  - 10 s ohne Signal -> Taste frei, automatisch weiter ("Nichts gekommen - X frei"); Countdown "Sendet nichts? Weiter in N s"
+    (interval 1s zeichnet jede Sekunde neu). Kein 60-s-Abbruch mehr, altes "vorige Taste = ueberspringen" entfaellt.
+  - Ende nach der letzten Taste: gespeichert, wenn mind. 1 Taste gelernt ("N Tasten gespeichert"), sonst "LEER".
+  - Schrift klein: Glyphen "?" und "!" ergaenzt (vorher Kaestchen in "Geht nicht?").
+  NICHT am Geraet getestet.
