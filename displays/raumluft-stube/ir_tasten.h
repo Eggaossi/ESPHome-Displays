@@ -9,6 +9,9 @@
 #pragma once
 #include <cstdint>
 #include <cstring>
+#include <string>
+#include <vector>
+#include <algorithm>
 #include "esphome/components/ili9xxx/ili9xxx_display.h"
 
 struct IrTaste {
@@ -54,4 +57,50 @@ template<typename T> inline const char *ir_seki_name(const T &gelernt, uint32_t 
   for (int i = 0; i < IR_SEKI_ANZAHL; i++)
     if (gelernt[i] != 0 && gelernt[i] == code) return IR_SEKI_NAMEN[i];
   return nullptr;
+}
+
+// ---- Alle Fernbedienungen: einheitlicher 32-bit-Code je Taste ----
+// NEC wie bisher (Adresse<<16 | Befehl, passt zu schon gelernten Codes), alle anderen Protokolle: FNV-1a-Hash
+inline uint32_t ir_fnv(uint32_t h, uint32_t v) {
+  for (int i = 0; i < 4; i++) { h ^= (v >> (8 * i)) & 0xFF; h *= 16777619u; }
+  return h;
+}
+inline uint32_t ir_code(const std::string &protokoll, int adresse, int befehl) {
+  if (protokoll == "NEC") return (((uint32_t) adresse & 0xFFFF) << 16) | ((uint32_t) befehl & 0xFFFF);
+  uint32_t h = 2166136261u;
+  for (char c : protokoll) h = ir_fnv(h, (uint8_t) c);
+  h = ir_fnv(ir_fnv(h, (uint32_t) adresse), (uint32_t) befehl);
+  return h == 0 ? 1 : h;
+}
+
+// Unbekanntes Protokoll (z.B. Sat-Receiver): Rohzeiten in Bits umsetzen und hashen.
+// Pulsabstand (meiste FBs): langer Abstand = 1; Pulsbreite (Sony-artig): langer Puls = 1;
+// sonst (Manchester, RC5/RC6-artig): Dauer in Grundeinheiten. Nur der erste Rahmen. 0 = zu kurz/unbrauchbar.
+inline uint32_t ir_roh_code(const std::vector<int32_t> &t) {
+  if (t.size() < 20) return 0;
+  size_t start = 0;
+  int32_t minP = 100000, minS = 100000, maxP = 0, maxS = 0;
+  for (size_t i = 2; i < t.size(); i++) {
+    int32_t v = t[i];
+    if (v < -5000) break;   // Pause = Ende des ersten Rahmens
+    if (v > 0) { minP = std::min(minP, v); maxP = std::max(maxP, v); }
+    else { minS = std::min(minS, -v); maxS = std::max(maxS, -v); }
+  }
+  if (minP == 100000 || minS == 100000) return 0;
+  // Kopf ueberspringen (erster Puls deutlich laenger als die Datenpulse)
+  if (t[0] > 3 * minP) start = 2;
+  uint32_t h = 2166136261u; int bits = 0;
+  bool abstand = maxS > minS * 16 / 10, breite = maxP > minP * 16 / 10;
+  int32_t einheit = std::min(minP, minS);
+  for (size_t i = start; i < t.size(); i++) {
+    int32_t v = t[i];
+    if (v < -5000) break;
+    uint32_t bit;
+    if (abstand) { if (v > 0) continue; bit = (-v > minS * 15 / 10) ? 1 : 0; }
+    else if (breite) { if (v < 0) continue; bit = (v > minP * 15 / 10) ? 1 : 0; }
+    else { int32_t a = v < 0 ? -v : v; bit = (uint32_t) std::min<int32_t>(3, (a + einheit / 2) / einheit) | (v < 0 ? 4 : 0); }
+    h = ir_fnv(h, bit); bits++;
+  }
+  if (bits < 8) return 0;
+  return h == 0 ? 1 : h;
 }

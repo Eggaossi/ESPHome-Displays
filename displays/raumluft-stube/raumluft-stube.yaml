@@ -122,7 +122,7 @@ remote_receiver:
   filter: 250us
   filter_symbols: 10
   # LG-Fernseher-Codes sind NEC -> nur der NEC-Decoder meldet sie (vorher LG + NEC = doppelt, langsam)
-  dump: [nec, samsung, rc5, rc6, sony, panasonic]
+  dump: [nec, samsung, samsung36, rc5, rc6, sony, panasonic, jvc, rca]
   on_nec:
     then:
       - script.execute: { id: ir_taste, protokoll: "NEC", adresse: !lambda 'return x.address;', befehl: !lambda 'return x.command;' }
@@ -141,13 +141,29 @@ remote_receiver:
   on_panasonic:
     then:
       - script.execute: { id: ir_taste, protokoll: "PANASONIC", adresse: !lambda 'return x.address;', befehl: !lambda 'return (int32_t) x.command;' }
+  on_samsung36:
+    then:
+      - script.execute: { id: ir_taste, protokoll: "SAMSUNG36", adresse: !lambda 'return x.address;', befehl: !lambda 'return (int32_t) x.command;' }
+  on_jvc:
+    then:
+      - script.execute: { id: ir_taste, protokoll: "JVC", adresse: 0, befehl: !lambda 'return (int32_t) x.data;' }
+  on_rca:
+    then:
+      - script.execute: { id: ir_taste, protokoll: "RCA", adresse: !lambda 'return x.address;', befehl: !lambda 'return x.command;' }
+  # alle anderen Fernbedienungen: Rohzeiten -> Code; kommt nur zum Zug, wenn kein Protokoll oben passte (ir_roh_pruefen)
+  on_raw:
+    then:
+      - lambda: |-
+          uint32_t c = ir_roh_code(x);
+          if (c != 0) { id(ir_roh_wert) = c; id(ir_roh_zeit) = millis(); }
+      - script.execute: ir_roh_pruefen
 
 globals:
   - id: ir_text_gross             # grosse Zeile der Einblendung
     type: std::string
   - id: ir_text_klein             # untere Zeile (Protokoll/Adresse/Code)
     type: std::string
-  # Einlern-Modus: die 20 Seki-Tasten (Namen in ir_tasten.h), Code = Adresse<<16 | Befehl (NEC)
+  # Einlern-Modus: die 20 Seki-Tasten (Namen in ir_tasten.h), Code = ir_code() (NEC: Adresse<<16 | Befehl, sonst Hash)
   - id: ir_gelernt
     type: std::array<uint32_t, 20>
     restore_value: true
@@ -161,6 +177,18 @@ globals:
     initial_value: '0'
   - id: ir_lern_info              # Zeile unten auf dem Einlern-Bild
     type: std::string
+  - id: ir_roh_wert               # Code aus Rohzeiten (unbekanntes Protokoll)
+    type: uint32_t
+    initial_value: '0'
+  - id: ir_roh_zeit
+    type: uint32_t
+    initial_value: '0'
+  - id: ir_dekodiert_zeit         # millis() der letzten Taste mit bekanntem Protokoll
+    type: uint32_t
+    initial_value: '0'
+  - id: ir_lern_sperre            # millis() der letzten gelernten Taste: 0,7 s danach nichts (Wiederhol-Rahmen)
+    type: uint32_t
+    initial_value: '0'
   - id: ir_verbraucht             # Taste wurde vom Einlern-Modus geschluckt
     type: bool
     initial_value: 'false'
@@ -205,6 +233,16 @@ font:
     glyphs: " +-.:/?!0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 
 script:
+  # Rohsignal: kurz warten; hat in der Zeit ein bekanntes Protokoll gemeldet, nichts tun, sonst als "ROH" weitergeben
+  - id: ir_roh_pruefen
+    mode: restart
+    then:
+      - delay: 150ms
+      - if:
+          condition:
+            lambda: 'return id(ir_roh_wert) != 0 && millis() - id(ir_dekodiert_zeit) > 300 && millis() - id(ir_roh_zeit) < 400;'
+          then:
+            - script.execute: { id: ir_taste, protokoll: "ROH", adresse: 0, befehl: !lambda 'uint32_t c = id(ir_roh_wert); id(ir_roh_wert) = 0; return (int32_t) c;' }
   # Eine Taste kam an: im Einlern-Modus speichern, sonst Namen suchen, an HA melden, einblenden
   - id: ir_taste
     mode: queued
@@ -216,13 +254,15 @@ script:
     then:
       - lambda: |-
           id(ir_verbraucht) = false;
-          uint32_t code = (((uint32_t) adresse & 0xFFFF) << 16) | ((uint32_t) befehl & 0xFFFF);
+          if (protokoll != "ROH") { id(ir_dekodiert_zeit) = millis(); id(ir_roh_wert) = 0; }
+          uint32_t code = ir_code(protokoll, adresse, befehl);
           // ---- Einlern-Modus ----
           int s = id(ir_lern_schritt);
           if (s >= 0 && s < IR_SEKI_ANZAHL) {
             id(ir_verbraucht) = true;
+            if (millis() - id(ir_lern_sperre) < 700) return;   // Wiederholung derselben Taste (Taste noch gedrueckt)
             id(ir_lern_zeit) = millis();
-            if (protokoll != "NEC") { id(ir_lern_info) = "Kein NEC-Code - nochmal"; return; }
+            id(ir_lern_sperre) = millis();
             // gleicher Code wie eine schon gelernte Taste (z.B. Seki: EIN/AUS = TV) -> nicht doppelt, automatisch weiter
             for (int i = 0; i < s; i++) {
               if (id(ir_lern_puffer)[i] == code) {
@@ -241,7 +281,7 @@ script:
           }
           // ---- normaler Betrieb ----
           const char *name = ir_name(protokoll.c_str(), (uint32_t) adresse, (uint32_t) befehl);
-          if (name == nullptr && protokoll == "NEC") name = ir_seki_name(id(ir_gelernt), code);
+          if (name == nullptr) name = ir_seki_name(id(ir_gelernt), code);
           char klein[48];
           if (adresse != 0)
             snprintf(klein, sizeof(klein), "%s  Adr 0x%04X  Code 0x%X", protokoll.c_str(), (unsigned) adresse, (unsigned) befehl);

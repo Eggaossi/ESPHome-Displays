@@ -202,3 +202,14 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   - Ende nach der letzten Taste: gespeichert, wenn mind. 1 Taste gelernt ("N Tasten gespeichert"), sonst "LEER".
   - Schrift klein: Glyphen "?" und "!" ergaenzt (vorher Kaestchen in "Geht nicht?").
   NICHT am Geraet getestet.
+
+02.12.2026 ALLE FERNBEDIENUNGEN (Wunsch Nutzer: "Alllllle Fernbedienungen soll es erkennen"; Anlass: Seki-Kanaltasten mit
+  VU+-Codes angelernt, Einlernen nahm nur NEC und setzte bei anderem Protokoll die 10 s zurueck -> haengen):
+  - zusaetzlich on_samsung36, on_jvc, on_rca; dazu on_raw: ir_roh_code() (ir_tasten.h) setzt Rohzeiten in Bits um
+    (Pulsabstand / Pulsbreite / Manchester-Einheiten, nur erster Rahmen, Kopf weg) und hasht sie (FNV-1a).
+    Script ir_roh_pruefen wartet 150 ms; kam in der Zeit kein bekanntes Protokoll (ir_dekodiert_zeit), geht die Taste
+    als Protokoll "ROH" (adresse 0, befehl = Hash) weiter -> Einblendung, HA-Ereignis, App.
+  - Einheitlicher Code ir_code(): NEC wie bisher (Adr<<16|Befehl, alte gelernte Codes passen), sonst Hash aus
+    Protokoll+Adresse+Befehl. Einlernen nimmt jedes Protokoll; Seki-Namen in jedem Protokoll.
+  - Einlernen: 0,7 s nach einer gelernten Taste wird nichts angenommen (Wiederhol-Rahmen beim Festhalten).
+  - pioneer/aeha/lg absichtlich nicht (wuerden NEC/Panasonic doppelt melden). NICHT am Geraet getestet.
