@@ -213,3 +213,6 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
     Protokoll+Adresse+Befehl. Einlernen nimmt jedes Protokoll; Seki-Namen in jedem Protokoll.
   - Einlernen: 0,7 s nach einer gelernten Taste wird nichts angenommen (Wiederhol-Rahmen beim Festhalten).
   - pioneer/aeha/lg absichtlich nicht (wuerden NEC/Panasonic doppelt melden). NICHT am Geraet getestet.
+  Dazu Sensor "IR Rohdaten" (text_sensor.stube_co_ossi_stube_ir_rohdaten vermutlich): Rohzeiten der letzten ROH-Taste in
+  10 us (+ Licht, - Pause), max 250 Zeichen; voll im Log ("ROH xxxxxxxx: ..."). Zweck: Protokoll der VU+-FB bestimmen,
+  dann richtigen Decoder einbauen. Danach Sensor wieder entfernen.

@@ -152,7 +152,12 @@ remote_receiver:
     then:
       - lambda: |-
           uint32_t c = ir_roh_code(x);
-          if (c != 0) { id(ir_roh_wert) = c; id(ir_roh_zeit) = millis(); }
+          if (c != 0) {
+            id(ir_roh_wert) = c; id(ir_roh_zeit) = millis();
+            std::string t;   // erster Rahmen, in 10 us
+            for (auto v : x) { if (v < -5000) break; t += (v > 0 ? "+" : "") + to_string((int) (v / 10)) + " "; }
+            id(ir_roh_text) = t;
+          }
       - script.execute: ir_roh_pruefen
 
 globals:
@@ -177,6 +182,8 @@ globals:
   - id: ir_roh_wert               # Code aus Rohzeiten (unbekanntes Protokoll)
     type: uint32_t
     initial_value: '0'
+  - id: ir_roh_text               # Rohzeiten der letzten unbekannten Taste (fuer Sensor IR Rohdaten + Log)
+    type: std::string
   - id: ir_roh_zeit
     type: uint32_t
     initial_value: '0'
@@ -199,6 +206,10 @@ text_sensor:
     id: ir_lern_status           # Stand des Einlernens fuers Handy (Seite Seki)
     name: IR Einlernen
     icon: mdi:school
+  - platform: template
+    id: ir_rohdaten              # Rohzeiten der letzten unbekannten Taste (in 10 us, + = Licht, - = Pause) zum Bestimmen des Protokolls
+    name: IR Rohdaten
+    icon: mdi:waveform
 
 switch:
   - platform: template
@@ -239,6 +250,11 @@ script:
           condition:
             lambda: 'return id(ir_roh_wert) != 0 && millis() - id(ir_dekodiert_zeit) > 300 && millis() - id(ir_roh_zeit) < 400;'
           then:
+            - lambda: |-
+                ESP_LOGI("ir", "ROH %08X: %s", (unsigned) id(ir_roh_wert), id(ir_roh_text).c_str());
+                std::string t = id(ir_roh_text);
+                if (t.size() > 250) t = t.substr(0, 250);
+                id(ir_rohdaten).publish_state(t);
             - script.execute: { id: ir_taste, protokoll: "ROH", adresse: 0, befehl: !lambda 'uint32_t c = id(ir_roh_wert); id(ir_roh_wert) = 0; return (int32_t) c;' }
   # Eine Taste kam an: im Einlern-Modus speichern, sonst Namen suchen, an HA melden, einblenden
   - id: ir_taste
