@@ -276,6 +276,15 @@ font:
     id: ir_schrift_mittel
     size: 40
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
+  # 04.12.2026 Mockup 4: riesige Zahlen (Sender, Lautstaerke) und mittlere Namenszeile
+  - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
+    id: ir_schrift_riesig
+    size: 120
+    glyphs: "0123456789"
+  - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
+    id: ir_schrift_name30
+    size: 30
+    glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
   - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
     id: ir_schrift_klein
     size: 20
@@ -436,27 +445,24 @@ script:
                     }
                     return "";
                   };
+                  // 04.12.2026 Mockup 4: gross = grosse Zeile oben (EIN/AUS, Nummer, Lautstaerke), info = Sendername unten
                   std::string art = wert("art"), nr = wert("nr"), name = wert("name"), vol = wert("vol");
                   int v = vol.empty() ? -1 : atoi(vol.c_str());
-                  std::string titel, info;
-                  if (art == "ein") { titel = "Fernseher EIN"; info = name.empty() ? "Favorit 1" : "1 - " + name; }
-                  else if (art == "aus") { titel = "Fernseher AUS"; info = "Gute Nacht"; }
-                  else if (art == "hoch" || art == "runter") {
-                    titel = art == "hoch" ? "Programm +" : "Programm -";
-                    info = nr.empty() ? "" : nr + " - " + name;
-                  } else if (art == "lauter" || art == "leiser") {
-                    titel = art == "lauter" ? "Lauter" : "Leiser";
-                    if (v >= 0) titel += " " + to_string(v);
-                  } else if (art == "ziffer") {
-                    titel = nr; info = name;          // getippte Ziffern gross, darunter der Sender
-                  } else { art = "aus"; titel = "Box: Fehler"; info = name; v = -1; }
-                  ESP_LOGI("fb", "Box: %s -> %s / %s", body.c_str(), titel.c_str(), info.c_str());
-                  id(fb_einblenden).execute(art, titel, info, v);
+                  std::string gross, info;
+                  if (art == "ein") { gross = "EIN"; info = name.empty() ? "Programm 1" : name; }
+                  else if (art == "aus") { gross = "AUS"; info = "Gute Nacht"; }
+                  else if (art == "hoch" || art == "runter" || art == "ziffer") { gross = nr; info = name; }
+                  else if (art == "lauter" || art == "leiser") { gross = v >= 0 ? to_string(v) : ""; }
+                  else { art = "fehler"; gross = "Fehler"; info = name; v = -1; }
+                  ESP_LOGI("fb", "Box: %s -> %s / %s", body.c_str(), gross.c_str(), info.c_str());
+                  id(fb_einblenden).execute(art, gross, info, v);
           on_error:
             then:
-              - script.execute: { id: fb_einblenden, art: "aus", titel: "Box antwortet nicht", info: "Box an? In Kik Fernbedienung an?", wert: -1 }
+              - script.execute: { id: fb_einblenden, art: "fehler", titel: "Box antwortet nicht", info: "Box an? In Kik Fernbedienung an?", wert: -1 }
 
-  # 04.12.2026: Einblendung fuer Mutti (Mockup mockup_fernbedienung.html), 3 s, Farbe je Aktion, Symbol + Titel + Info/Balken
+  # 04.12.2026 Einblendung fuer Mutti, Mockup 4 (melder_mockup4.png, Nutzer "testen wir das mal"): dunkel mit Farbrahmen,
+  # Farbe je Taste (Ein gruen, Aus rot, Programm hoch gruen, runter blau, lauter orange, leiser gelb, Ziffern violett),
+  # Symbol + riesige Zahl/Wort oben, Sendername gross unten (wird nur bei Bedarf kleiner), 3 s.
   - id: fb_einblenden
     mode: restart
     parameters:
@@ -471,47 +477,68 @@ script:
           then:
             - lambda: |-
                 auto *d = id(anzeige_tft);
-                Color f(79, 182, 255);                                   // hoch/runter: blau
-                if (art == "ein") f = Color(63, 210, 138);               // gruen
-                else if (art == "aus") f = Color(224, 96, 106);          // rot
-                else if (art == "lauter" || art == "leiser") f = Color(240, 192, 74);   // gelb
-                const Color BG(6, 10, 20);
+                Color f(79, 140, 255);                                            // runter: blau
+                if (art == "ein" || art == "hoch") f = Color(63, 210, 138);       // gruen
+                else if (art == "aus" || art == "fehler") f = Color(224, 96, 106); // rot
+                else if (art == "lauter") f = Color(255, 160, 60);                // orange
+                else if (art == "leiser") f = Color(240, 210, 74);                // gelb
+                else if (art == "ziffer") f = Color(190, 120, 255);               // violett
                 const Color T((uint8_t) (6 + f.r * 18 / 100), (uint8_t) (10 + f.g * 18 / 100), (uint8_t) (20 + f.b * 18 / 100));
                 const Color W(255, 255, 255);
-                d->fill(BG);
+                d->fill(Color(6, 10, 20));
                 d->filled_rectangle(8, 8, 304, 224, T);
                 for (int i = 0; i < 5; i++) d->rectangle(4 + i, 4 + i, 312 - 2 * i, 232 - 2 * i, f);
-                // Symbol (Mitte 160/70)
+                // Sendername unten: gross (40), zu lang -> 30, dann 20; notfalls hinten kuerzen
+                auto unten = [&](const std::string &t) {
+                  if (t.empty()) return;
+                  esphome::font::Font *fs[3] = {id(ir_schrift_mittel), id(ir_schrift_name30), id(ir_schrift_klein)};
+                  std::string s = t;
+                  int x1, y1, b, h;
+                  for (auto *fo : fs) {
+                    d->get_text_bounds(160, 204, s.c_str(), fo, TextAlign::CENTER, &x1, &y1, &b, &h);
+                    if (b <= 296 || fo == id(ir_schrift_klein)) {
+                      while (b > 296 && s.size() > 3) { s.pop_back(); d->get_text_bounds(160, 204, s.c_str(), fo, TextAlign::CENTER, &x1, &y1, &b, &h); }
+                      d->print(160, 204, fo, f, TextAlign::CENTER, s.c_str());
+                      return;
+                    }
+                  }
+                };
                 if (art == "ein" || art == "aus") {
-                  d->filled_circle(160, 72, 38, W);
-                  d->filled_circle(160, 72, 28, T);
-                  d->filled_rectangle(146, 26, 28, 30, T);
-                  d->filled_rectangle(155, 26, 10, 46, W);
+                  const int cx = 82, cy = 92, r = 50;
+                  d->filled_circle(cx, cy, r, W);
+                  d->filled_circle(cx, cy, r * 72 / 100, T);
+                  d->filled_rectangle(cx - r * 38 / 100, cy - r - 4, r * 76 / 100, r + 4 - r * 30 / 100, T);
+                  d->filled_rectangle(cx - 7, cy - r - 4, 14, r + 4, W);
+                  d->print(222, 92, id(ir_schrift_gross), W, TextAlign::CENTER, titel.c_str());
+                  unten(info);
+                } else if (art == "hoch" || art == "runter") {
+                  const int x = 70;
+                  if (art == "hoch") { d->filled_triangle(x, 22, x + 46, 74, x - 46, 74, W); d->filled_rectangle(x - 17, 74, 34, 64, W); }
+                  else { d->filled_triangle(x, 138, x + 46, 86, x - 46, 86, W); d->filled_rectangle(x - 17, 22, 34, 64, W); }
+                  d->print(212, 82, id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
+                  unten(info);
                 } else if (art == "lauter" || art == "leiser") {
-                  d->filled_rectangle(112, 58, 20, 30, W);
-                  d->filled_triangle(132, 58, 156, 36, 156, 110, W);
-                  d->filled_triangle(132, 58, 156, 110, 132, 88, W);
-                  d->filled_rectangle(176, 69, 38, 9, W);
-                  if (art == "lauter") d->filled_rectangle(191, 54, 9, 38, W);
-                } else if (art == "hoch") {
-                  d->filled_triangle(160, 24, 204, 70, 116, 70, W);
-                  d->filled_rectangle(145, 70, 30, 44, W);
-                } else if (art == "runter") {
-                  d->filled_triangle(160, 118, 204, 72, 116, 72, W);
-                  d->filled_rectangle(145, 28, 30, 44, W);
+                  const int x = 34, y = 42;
+                  d->filled_rectangle(x, y + 26, 24, 36, W);
+                  d->filled_triangle(x + 24, y + 26, x + 56, y, x + 56, y + 88, W);
+                  d->filled_triangle(x + 24, y + 26, x + 56, y + 88, x + 24, y + 62, W);
+                  d->filled_rectangle(x + 66, y + 38, 36, 12, W);
+                  if (art == "lauter") d->filled_rectangle(x + 78, y + 26, 12, 36, W);
+                  if (!titel.empty()) d->print(235, 86, id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
+                  if (wert >= 0) {
+                    int w = wert > 100 ? 100 : wert;
+                    d->filled_rectangle(24, 176, 272, 38, Color(27, 36, 56));
+                    d->rectangle(24, 176, 272, 38, f);
+                    d->rectangle(25, 177, 270, 36, f);
+                    if (w > 0) d->filled_rectangle(27, 179, 266 * w / 100, 32, f);
+                  }
                 } else if (art == "ziffer") {
-                  // Ziffern gross statt Symbol, Titel = "Programm"
-                  d->print(160, 72, id(ir_schrift_gross), W, TextAlign::CENTER, titel.c_str());
-                }
-                // Titel gross, darunter Balken (Lautstaerke) oder Info
-                d->print(160, 152, id(ir_schrift_mittel), W, TextAlign::CENTER, art == "ziffer" ? "Programm" : titel.c_str());
-                if ((art == "lauter" || art == "leiser") && wert >= 0) {
-                  int w = wert > 100 ? 100 : wert;
-                  d->filled_rectangle(40, 182, 240, 20, Color(27, 36, 56));
-                  d->rectangle(40, 182, 240, 20, f);
-                  if (w > 0) d->filled_rectangle(42, 184, 236 * w / 100, 16, f);
-                } else if (!info.empty()) {
-                  d->print(160, 192, id(ir_schrift_klein), f, TextAlign::CENTER, info.c_str());
+                  d->print(160, 88, id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
+                  unten(info);
+                } else {
+                  // fehler: Text statt Symbol
+                  d->print(160, 90, id(ir_schrift_name30), W, TextAlign::CENTER, titel.c_str());
+                  d->print(160, 160, id(ir_schrift_klein), f, TextAlign::CENTER, info.c_str());
                 }
                 IrZugriff::senden(d);
             - delay: 3s

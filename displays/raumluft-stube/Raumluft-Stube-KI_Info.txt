@@ -266,3 +266,8 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
 04.12.2026 FESTE CODES (Nutzer: VOL schaltete ein/aus - beim Einlernen vertauscht): IR_TASTEN fest mit LG NEC FB04
   F708 TV EIN, FD02 LAUTER, FC03 LEISER und VU+ RC6A 8052: 1020 KANAL +, 1021 KANAL -, 1000-1009 = 0-9 (aus den Rohdaten).
   ir_name() geht vor die gelernten -> Einlernen fuer Mutti nicht mehr noetig. NICHT am Geraet getestet.
+04.12.2026 EINBLENDUNG NEU (Mockup 4, melder_mockup4.png, Nutzer "testen wir das mal"): Farbe je Taste - Ein gruen, Aus rot,
+  Programm hoch gruen, runter blau, lauter orange, leiser gelb, Ziffern violett, Fehler rot. Dunkel mit Farbrahmen wie bisher,
+  aber gross: Pfeil + Nummer (ir_schrift_riesig 120 px, nur Ziffern), Power + EIN/AUS (64), Lautsprecher + Zahl + dicker
+  Balken, Ziffern riesig mittig; Sendername unten in der Tastenfarbe 40 px, zu lang -> 30 (ir_schrift_name30) -> 20, notfalls
+  gekuerzt. fb_taste gibt gross (EIN/AUS/Nummer/Lautstaerke) als titel. Kik ab 1.0.142 schickt kurze Namen. NICHT am Geraet.
