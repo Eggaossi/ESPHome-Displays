@@ -24,6 +24,18 @@ struct IrTaste {
 // ---- Seki-Tasten hier eintragen (Werte stehen bei unbekannten Tasten auf dem Display) ----
 // Beispiel:  {"NEC", 0x00F7, 0x1A, "KANAL +"},
 static const IrTaste IR_TASTEN[] = {
+    // 04.12.2026 fest (gehen vor die gelernten, Einlernen kann sie nicht mehr vertauschen):
+    // LG (Seki rote TV / schwarze Ein-Aus, VOL +/-) - Codes aus dem Verlauf des Nutzers
+    {"NEC", 0xFB04, 0xF708, "TV EIN"},
+    {"NEC", 0xFB04, 0xFD02, "LAUTER"},
+    {"NEC", 0xFB04, 0xFC03, "LEISER"},
+    // VU+ (RC6A, Adresse 0x8052, Toggle schon entfernt): PRG und Ziffern, wie von der Seki kopiert
+    {"RC6A", 0x8052, 0x1020, "KANAL +"},
+    {"RC6A", 0x8052, 0x1021, "KANAL -"},
+    {"RC6A", 0x8052, 0x1000, "0"}, {"RC6A", 0x8052, 0x1001, "1"}, {"RC6A", 0x8052, 0x1002, "2"},
+    {"RC6A", 0x8052, 0x1003, "3"}, {"RC6A", 0x8052, 0x1004, "4"}, {"RC6A", 0x8052, 0x1005, "5"},
+    {"RC6A", 0x8052, 0x1006, "6"}, {"RC6A", 0x8052, 0x1007, "7"}, {"RC6A", 0x8052, 0x1008, "8"},
+    {"RC6A", 0x8052, 0x1009, "9"},
     {nullptr, 0, 0, nullptr}  // Ende der Liste - muss bleiben
 };
 

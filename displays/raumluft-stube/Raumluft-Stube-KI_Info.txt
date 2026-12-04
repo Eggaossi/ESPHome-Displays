@@ -263,3 +263,6 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   bit(n) ein Makro (1 << n), bit(1) war immer 2 -> RC6A wurde am Geraet NIE erkannt (am PC schon). Umbenannt in
   rc6_halb. Am PC mit dem Makro nachgestellt (alt g2, neu ok). Danach am Melder neu einlernen (VU+-Tasten waren als
   wechselnde ROH-Codes gelernt). Grund-Anzeige "g.. b.. n.." im Sensor IR Rohdaten bleibt. NICHT am Geraet getestet.
+04.12.2026 FESTE CODES (Nutzer: VOL schaltete ein/aus - beim Einlernen vertauscht): IR_TASTEN fest mit LG NEC FB04
+  F708 TV EIN, FD02 LAUTER, FC03 LEISER und VU+ RC6A 8052: 1020 KANAL +, 1021 KANAL -, 1000-1009 = 0-9 (aus den Rohdaten).
+  ir_name() geht vor die gelernten -> Einlernen fuer Mutti nicht mehr noetig. NICHT am Geraet getestet.
