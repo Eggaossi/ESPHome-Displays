@@ -186,7 +186,8 @@ remote_receiver:
           }
           if (c != 0) {
             id(ir_roh_wert) = c; id(ir_roh_zeit) = millis();
-            std::string t;   // erster Rahmen, in 10 us
+            // 04.12.2026 Fehlersuche Seki-Kopie der VU+: vorne warum RC6A nicht ging (g=Grund, b=Bits, n=Werte), dann Rohzeiten
+            std::string t = "g" + to_string(ir_rc6a_grund) + " b" + to_string(nb) + " n" + to_string((int) x.size()) + " | ";
             for (auto v : x) { if (v < -5000) break; t += (v > 0 ? "+" : "") + to_string((int) (v / 10)) + " "; }
             id(ir_roh_text) = t;
           }

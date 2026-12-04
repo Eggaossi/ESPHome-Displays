@@ -114,8 +114,12 @@ inline uint32_t ir_roh_code(const std::vector<int32_t> &t) {
 // ---- Eigene Decoder fuer Rohsignale (wenn ESPHome nichts erkannt hat) ----
 // RC6 Modus 6A (z.B. VU+, Microsoft MCE): Kopf 6T an / 2T aus, Startbit, 3 Modusbits, Trailer (2T), dann 16-32 Datenbits,
 // Manchester mit T = 444 us. Ergebnis: daten (z.B. 0x8052 9 00C), bits. Toggle (Bit 15 bei 32 Bit) macht der Aufrufer weg.
+// 04.12.2026: grund = warum es nicht ging (fuer den Sensor IR Rohdaten): 1 kein Kopf, 2 Startbit, 3 Modusbit, 4 Modus,
+// 5 Trailer, 6 zu wenig Datenbits (bits sagt wie viele). 0 = ok.
+static int ir_rc6a_grund = 0;
 inline bool ir_rc6a(const std::vector<int32_t> &t, uint32_t &daten, int &bits) {
   const int32_t T = 444;
+  ir_rc6a_grund = 1; bits = 0;
   size_t i = 0;
   while (i + 1 < t.size() && !(t[i] > 4 * T && t[i] < 8 * T && t[i + 1] < 0 && -t[i + 1] > T * 3 / 2 && -t[i + 1] < 3 * T)) i++;
   if (i + 1 >= t.size()) return false;
@@ -137,14 +141,21 @@ inline bool ir_rc6a(const std::vector<int32_t> &t, uint32_t &daten, int &bits) {
     if (a0 && b1) return 0;
     return -2;
   };
+  ir_rc6a_grund = 2;
   if (bit(1) != 1) return false;                       // Startbit
+  ir_rc6a_grund = 3;
   int modus = 0;
   for (int j = 0; j < 3; j++) { int b = bit(1); if (b < 0) return false; modus = (modus << 1) | b; }
+  ir_rc6a_grund = 4;
   if (modus != 6) return false;
+  ir_rc6a_grund = 5;
   if (bit(2) < 0) return false;                        // Trailer
+  ir_rc6a_grund = 6;
   daten = 0; bits = 0;
   while (bits < 32) { int b = bit(1); if (b < 0) break; daten = (daten << 1) | (uint32_t) b; bits++; }
-  return bits == 32 || bits == 24 || bits == 20;   // nur volle Laengen, abgeschnittene Rahmen ergeben sonst falsche Codes
+  bool ok = bits == 32 || bits == 24 || bits == 20;   // nur volle Laengen, abgeschnittene Rahmen ergeben sonst falsche Codes
+  if (ok) ir_rc6a_grund = 0;
+  return ok;
 }
 
 // NEC tolerant (Stoerung vor dem Kopf erlaubt): Kopf ~9 ms an / ~4,5 ms aus, 32 Bit, LSB zuerst.

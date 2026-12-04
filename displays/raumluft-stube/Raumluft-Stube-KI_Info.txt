@@ -253,3 +253,9 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   CO-Melder" an). Antwort art=ziffer: getippte Ziffern gross (ir_schrift_gross) statt Symbol, "Programm", Sendername.
   Box antwortet nicht -> Hinweis "Box an? In Kik Fernbedienung an?". Vorher an der Seki die Zifferntasten belegen
   (die "1" sendete nichts). NICHT kompiliert hier, NICHT am Geraet getestet.
+
+04.12.2026 FEHLERSUCHE SEKI-KOPIE VU+ (Nutzer "hochladen"): Seki-Kopien der VU+-Tasten kommen am Melder als ROH (Code
+  wechselt), obwohl dieselben Rohdaten am PC mit ir_rc6a() sauber 32 Bit ergeben (0x8052 1020 PRG, 0x8052 1000-1009
+  Ziffern; ha-konfiguration/ir_rohdaten_holen.py). Test-Firmware: ir_rc6a setzt ir_rc6a_grund (1 kein Kopf, 2 Start,
+  3 Modusbit, 4 Modus, 5 Trailer, 6 zu wenig Bits, 0 ok); Sensor IR Rohdaten beginnt mit "g<Grund> b<Bits> n<Werte> | ".
+  NICHT am Geraet getestet.
