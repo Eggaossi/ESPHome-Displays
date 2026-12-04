@@ -10,6 +10,9 @@
 substitutions:
   fw_version: "0"                 # setzt GitHub beim Bauen auf die Build-Nummer
   manifest_url: https://raw.githubusercontent.com/Eggaossi/ESPHome-Displays/firmware/raumluft-stube/manifest.json
+  # Fire TV Box Stube (Mutti) mit Kik-Player ab 1.0.133 (Empfaenger Port 8766). FESTE IP in der FRITZ!Box -
+  # zieht die Box um, hier mit aendern (auch Kik-Player-Android-KI_Info.txt).
+  box_ip: "192.168.178.68"
 
 esphome:
   name: co-ossi-stube
@@ -60,7 +63,7 @@ ota:
 
 http_request:
   verify_ssl: false
-  timeout: 30s
+  timeout: 10s                    # 04.12.2026: 30 -> 10 s, damit eine nicht erreichbare Box den Melder nicht lange aufhaelt
 
 update:
   - platform: http_request
@@ -227,6 +230,8 @@ globals:
   - id: ir_lern_sperre            # millis() der letzten gelernten Taste: 0,7 s danach nichts (Wiederhol-Rahmen)
     type: uint32_t
     initial_value: '0'
+  - id: fb_n                      # 04.12.2026: Befehl an den Kik-Player (einaus/plus/minus/lauter/leiser), leer = keiner
+    type: std::string
   - id: ir_verbraucht             # Taste wurde vom Einlern-Modus geschluckt
     type: bool
     initial_value: 'false'
@@ -304,6 +309,7 @@ script:
     then:
       - lambda: |-
           id(ir_verbraucht) = false;
+          id(fb_n) = "";
           if (protokoll != "ROH") { id(ir_dekodiert_zeit) = millis(); id(ir_roh_wert) = 0; }
           uint32_t code = ir_code(protokoll, adresse, befehl);
           // ---- Einlern-Modus ----
@@ -340,6 +346,10 @@ script:
           id(ir_text_klein) = klein;
           id(ir_text_gross) = name != nullptr ? name : protokoll;
           id(ir_letzte_taste).publish_state(name != nullptr ? std::string(name) : std::string(klein));
+          // 04.12.2026: Muttis Tasten direkt an den Kik-Player auf der Box (ohne HA)
+          std::string nm = name != nullptr ? name : "";
+          id(fb_n) = (nm == "TV EIN" || nm == "EIN/AUS") ? "einaus" : nm == "KANAL +" ? "plus" : nm == "KANAL -" ? "minus"
+                   : nm == "LAUTER" ? "lauter" : nm == "LEISER" ? "leiser" : "";
           ESP_LOGI("ir", "Taste: %s (%s)", name != nullptr ? name : "unbekannt", klein);
       - if:
           condition:
@@ -360,6 +370,11 @@ script:
                   adresse: !lambda 'return to_string(adresse);'
                   befehl: !lambda 'return to_string(befehl);'
                   taste: !lambda 'return id(ir_text_gross);'
+            - if:
+                condition:
+                  lambda: 'return !id(fb_n).empty();'
+                then:
+                  - script.execute: { id: fb_taste, n: !lambda 'return id(fb_n);' }
             - if:
                 condition:
                   switch.is_on: ir_einblendung_an
@@ -390,6 +405,49 @@ script:
             lambda: 'return id(ir_lern_schritt) < 0;'
           then:
             - component.update: anzeige_tft
+
+  # 04.12.2026: Taste an den Kik-Player auf der Box schicken, Antwort (art/nr/name/vol) -> Einblendung
+  - id: fb_taste
+    mode: queued
+    max_runs: 3
+    parameters:
+      n: string
+    then:
+      - http_request.get:
+          url: !lambda 'return std::string("http://${box_ip}:8766/taste?n=") + n;'
+          capture_response: true
+          max_response_buffer_size: 256
+          on_response:
+            then:
+              - lambda: |-
+                  auto wert = [&](const std::string &k) -> std::string {
+                    std::string such = k + "=";
+                    size_t p = 0;
+                    while (p < body.size()) {
+                      size_t e = body.find('\n', p);
+                      if (e == std::string::npos) e = body.size();
+                      if (body.compare(p, such.size(), such) == 0) return body.substr(p + such.size(), e - p - such.size());
+                      p = e + 1;
+                    }
+                    return "";
+                  };
+                  std::string art = wert("art"), nr = wert("nr"), name = wert("name"), vol = wert("vol");
+                  int v = vol.empty() ? -1 : atoi(vol.c_str());
+                  std::string titel, info;
+                  if (art == "ein") { titel = "Fernseher EIN"; info = name.empty() ? "Favorit 1" : "1 - " + name; }
+                  else if (art == "aus") { titel = "Fernseher AUS"; info = "Gute Nacht"; }
+                  else if (art == "hoch" || art == "runter") {
+                    titel = art == "hoch" ? "Programm +" : "Programm -";
+                    info = nr.empty() ? "" : nr + " - " + name;
+                  } else if (art == "lauter" || art == "leiser") {
+                    titel = art == "lauter" ? "Lauter" : "Leiser";
+                    if (v >= 0) titel += " " + to_string(v);
+                  } else { art = "aus"; titel = "Box: Fehler"; info = name; v = -1; }
+                  ESP_LOGI("fb", "Box: %s -> %s / %s", body.c_str(), titel.c_str(), info.c_str());
+                  id(fb_einblenden).execute(art, titel, info, v);
+          on_error:
+            then:
+              - script.execute: { id: fb_einblenden, art: "aus", titel: "Box antwortet nicht", info: "Box an? Kik-Player ab 1.0.133?", wert: -1 }
 
   # 04.12.2026: Einblendung fuer Mutti (Mockup mockup_fernbedienung.html), 3 s, Farbe je Aktion, Symbol + Titel + Info/Balken
   - id: fb_einblenden

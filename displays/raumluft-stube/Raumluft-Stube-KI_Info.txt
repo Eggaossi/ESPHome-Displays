@@ -233,3 +233,11 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   automation_seki_fernbedienung.yaml). Alte Test-Einblendung (jede Taste mit Code, "SEKI") nur noch mit Schalter
   "IR-Einblendung" (jetzt restore ALWAYS_OFF). Schrift mittel + klein mit Kleinbuchstaben/Umlauten.
   esphome config 2026.x lokal OK (Ersatzschriften). NICHT kompiliert hier, NICHT am Geraet getestet.
+
+04.12.2026 WEG B OHNE HA (Nutzer: Fire TV schlaeft nie): Taste TV EIN / EIN/AUS -> "einaus", KANAL +/- -> plus/minus,
+  LAUTER/LEISER -> lauter/leiser; Script fb_taste: http_request.get http://${box_ip}:8766/taste?n=... (box_ip =
+  192.168.178.68 FEST, Box Stube; Kik-Player ab 1.0.133), Antwort art/nr/name/vol -> fb_einblenden (Titel + Info
+  "3 - ORF 1 HD" bzw. Lautstaerke-Balken). Keine Antwort -> rot "Box antwortet nicht". http_request timeout 30 -> 10 s.
+  Die HA-Aktion fernbedienung_anzeige bleibt (unbenutzt). HA-Ereignis esphome.ir_stube weiter wie bisher.
+  ACHTUNG: schwarze Seki-Taste (LG+Sat) sendet vermutlich denselben LG-Code -> schaltet den Kik-Player mit um.
+  esphome config lokal OK. NICHT kompiliert hier, NICHT am Geraet getestet.
