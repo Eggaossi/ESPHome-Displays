@@ -231,7 +231,7 @@ globals:
   - id: ir_lern_sperre            # millis() der letzten gelernten Taste: 0,7 s danach nichts (Wiederhol-Rahmen)
     type: uint32_t
     initial_value: '0'
-  - id: fb_n                      # 04.12.2026: Befehl an den Kik-Player (einaus/plus/minus/lauter/leiser), leer = keiner
+  - id: fb_n                      # 04.12.2026: Befehl an den Kik-Player (einaus/plus/minus/lauter/leiser, z0-z9), leer = keiner
     type: std::string
   - id: ir_verbraucht             # Taste wurde vom Einlern-Modus geschluckt
     type: bool
@@ -352,7 +352,8 @@ script:
           // 04.12.2026: Muttis Tasten direkt an den Kik-Player auf der Box (ohne HA)
           std::string nm = name != nullptr ? name : "";
           id(fb_n) = (nm == "TV EIN" || nm == "EIN/AUS") ? "einaus" : nm == "KANAL +" ? "plus" : nm == "KANAL -" ? "minus"
-                   : nm == "LAUTER" ? "lauter" : nm == "LEISER" ? "leiser" : "";
+                   : nm == "LAUTER" ? "lauter" : nm == "LEISER" ? "leiser"
+                   : (nm.size() == 1 && nm[0] >= '0' && nm[0] <= '9') ? "z" + nm : "";   // Ziffern (Kik ab 1.0.134)
           ESP_LOGI("ir", "Taste: %s (%s)", name != nullptr ? name : "unbekannt", klein);
       - if:
           condition:
@@ -445,12 +446,14 @@ script:
                   } else if (art == "lauter" || art == "leiser") {
                     titel = art == "lauter" ? "Lauter" : "Leiser";
                     if (v >= 0) titel += " " + to_string(v);
+                  } else if (art == "ziffer") {
+                    titel = nr; info = name;          // getippte Ziffern gross, darunter der Sender
                   } else { art = "aus"; titel = "Box: Fehler"; info = name; v = -1; }
                   ESP_LOGI("fb", "Box: %s -> %s / %s", body.c_str(), titel.c_str(), info.c_str());
                   id(fb_einblenden).execute(art, titel, info, v);
           on_error:
             then:
-              - script.execute: { id: fb_einblenden, art: "aus", titel: "Box antwortet nicht", info: "Box an? Kik-Player ab 1.0.133?", wert: -1 }
+              - script.execute: { id: fb_einblenden, art: "aus", titel: "Box antwortet nicht", info: "Box an? In Kik Fernbedienung an?", wert: -1 }
 
   # 04.12.2026: Einblendung fuer Mutti (Mockup mockup_fernbedienung.html), 3 s, Farbe je Aktion, Symbol + Titel + Info/Balken
   - id: fb_einblenden
@@ -495,9 +498,12 @@ script:
                 } else if (art == "runter") {
                   d->filled_triangle(160, 118, 204, 72, 116, 72, W);
                   d->filled_rectangle(145, 28, 30, 44, W);
+                } else if (art == "ziffer") {
+                  // Ziffern gross statt Symbol, Titel = "Programm"
+                  d->print(160, 72, id(ir_schrift_gross), W, TextAlign::CENTER, titel.c_str());
                 }
                 // Titel gross, darunter Balken (Lautstaerke) oder Info
-                d->print(160, 152, id(ir_schrift_mittel), W, TextAlign::CENTER, titel.c_str());
+                d->print(160, 152, id(ir_schrift_mittel), W, TextAlign::CENTER, art == "ziffer" ? "Programm" : titel.c_str());
                 if ((art == "lauter" || art == "leiser") && wert >= 0) {
                   int w = wert > 100 ? 100 : wert;
                   d->filled_rectangle(40, 182, 240, 20, Color(27, 36, 56));
@@ -520,7 +526,7 @@ script:
       - script.stop: ir_einblenden
       - component.suspend: anzeige_tft
       - lambda: |-
-          id(ir_lern_puffer) = id(ir_gelernt);   // 04.12.2026: nur 6 Tasten neu, die anderen bleiben
+          id(ir_lern_puffer) = id(ir_gelernt);   // 04.12.2026: nur Muttis Tasten neu (IR_LERN_FOLGE), die anderen bleiben
           id(ir_lern_schritt) = 0;
           id(ir_lern_zeit) = millis();
           id(ir_lern_info) = "Seki auf den Melder richten";

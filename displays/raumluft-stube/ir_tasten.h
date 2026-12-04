@@ -52,10 +52,11 @@ static const char *const IR_SEKI_NAMEN[IR_SEKI_ANZAHL] = {
     "TV EIN", "AV", "EIN/AUS", "STUMM", "LAUTER", "KANAL +", "LEISER", "KANAL -",
     "1", "2", "3", "4", "5", "6", "7", "8", "9", "TXT", "0", "STERN"};
 
-// 04.12.2026: Einlernen nur noch Muttis 6 Tasten (Stellen in IR_SEKI_NAMEN, Reihenfolge wie auf der Seki:
-// rote TV, Ein/Aus, VOL +, PRG ^, VOL -, PRG v). Die anderen gelernten Codes bleiben beim Einlernen unveraendert.
-static const int IR_LERN_ANZAHL = 6;
-static const int IR_LERN_FOLGE[IR_LERN_ANZAHL] = {0, 2, 4, 5, 6, 7};
+// 04.12.2026: Einlernen nur Muttis Tasten (Stellen in IR_SEKI_NAMEN, Reihenfolge wie auf der Seki:
+// rote TV, Ein/Aus, VOL +, PRG ^, VOL -, PRG v, dann die Ziffern 1-9 und 0). AV, STUMM, TXT, STERN werden
+// nicht abgefragt; ihre gelernten Codes bleiben beim Einlernen unveraendert.
+static const int IR_LERN_ANZAHL = 16;
+static const int IR_LERN_FOLGE[IR_LERN_ANZAHL] = {0, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18};
 
 // Name einer gelernten Seki-Taste (Code = Adresse<<16 | Befehl) oder nullptr
 template<typename T> inline const char *ir_seki_name(const T &gelernt, uint32_t code) {

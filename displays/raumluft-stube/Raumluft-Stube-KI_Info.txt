@@ -246,3 +246,10 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   EIN/AUS, LAUTER, KANAL +, LEISER, KANAL - (Reihenfolge wie auf der Seki). ir_lern_schritt zaehlt jetzt 0..5, Platz im
   Speicher bleibt (ir_gelernt[20]); beim Start wird ir_lern_puffer = ir_gelernt kopiert, die anderen 14 bleiben erhalten.
   Display "EINLERNEN n / 6". esphome config OK, NICHT am Geraet.
+
+04.12.2026 ZIFFERN (Nutzer: "schnell den 14 oder zurueck auf 0"): Einlernen jetzt 16 Tasten, IR_LERN_FOLGE
+  {0,2,4,5,6,7,8..16,18} = TV EIN, EIN/AUS, LAUTER, KANAL +, LEISER, KANAL -, 1-9, 0 (AV, STUMM, TXT, STERN bleiben
+  unveraendert). Ziffern-Tasten "0".."9" -> fb_n "z<d>" -> Box (Kik-Player ab 1.0.134, Schalter "Fernbedienung über
+  CO-Melder" an). Antwort art=ziffer: getippte Ziffern gross (ir_schrift_gross) statt Symbol, "Programm", Sendername.
+  Box antwortet nicht -> Hinweis "Box an? In Kik Fernbedienung an?". Vorher an der Seki die Zifferntasten belegen
+  (die "1" sendete nichts). NICHT kompiliert hier, NICHT am Geraet getestet.
