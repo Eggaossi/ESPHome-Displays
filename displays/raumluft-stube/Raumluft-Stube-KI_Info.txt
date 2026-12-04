@@ -274,3 +274,5 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
 04.12.2026 FIX VOL+ = AUS (Nutzer: "bei plus gehts wieder ins Fire-Menue"): Box-Befehle nur noch aus FESTEN Tasten (ir_name /
   IR_TASTEN), nicht aus gelernten Codes - eine gestoerte LG-Taste ergab einen ROH-Code, der wie die gelernte EIN/AUS aussah.
   Ein/Aus nur einmal je 2 s (Seki wiederholt den Code). NICHT am Geraet getestet.
+04.12.2026 GROESSER + 4 s (Foto Nutzer: am kleinen Display wirkt alles klein): Ziffern ir_schrift_riesig 150 px (3 Stellen ->
+  gross 64), Sendername ir_schrift_name48 (-> 40 -> 30 -> 20), groesserer Pfeil/Power/Lautsprecher, Einblendung 4 s.

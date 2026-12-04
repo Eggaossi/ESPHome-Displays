@@ -279,8 +279,12 @@ font:
   # 04.12.2026 Mockup 4: riesige Zahlen (Sender, Lautstaerke) und mittlere Namenszeile
   - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
     id: ir_schrift_riesig
-    size: 120
+    size: 150
     glyphs: "0123456789"
+  - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
+    id: ir_schrift_name48
+    size: 48
+    glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
   - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
     id: ir_schrift_name30
     size: 30
@@ -500,40 +504,40 @@ script:
                 // Sendername unten: gross (40), zu lang -> 30, dann 20; notfalls hinten kuerzen
                 auto unten = [&](const std::string &t) {
                   if (t.empty()) return;
-                  esphome::font::Font *fs[3] = {id(ir_schrift_mittel), id(ir_schrift_name30), id(ir_schrift_klein)};
+                  esphome::font::Font *fs[4] = {id(ir_schrift_name48), id(ir_schrift_mittel), id(ir_schrift_name30), id(ir_schrift_klein)};
                   std::string s = t;
                   int x1, y1, b, h;
                   for (auto *fo : fs) {
-                    d->get_text_bounds(160, 204, s.c_str(), fo, TextAlign::CENTER, &x1, &y1, &b, &h);
+                    d->get_text_bounds(160, 202, s.c_str(), fo, TextAlign::CENTER, &x1, &y1, &b, &h);
                     if (b <= 296 || fo == id(ir_schrift_klein)) {
-                      while (b > 296 && s.size() > 3) { s.pop_back(); d->get_text_bounds(160, 204, s.c_str(), fo, TextAlign::CENTER, &x1, &y1, &b, &h); }
-                      d->print(160, 204, fo, f, TextAlign::CENTER, s.c_str());
+                      while (b > 296 && s.size() > 3) { s.pop_back(); d->get_text_bounds(160, 202, s.c_str(), fo, TextAlign::CENTER, &x1, &y1, &b, &h); }
+                      d->print(160, 202, fo, f, TextAlign::CENTER, s.c_str());
                       return;
                     }
                   }
                 };
                 if (art == "ein" || art == "aus") {
-                  const int cx = 82, cy = 92, r = 50;
+                  const int cx = 80, cy = 86, r = 60;
                   d->filled_circle(cx, cy, r, W);
                   d->filled_circle(cx, cy, r * 72 / 100, T);
                   d->filled_rectangle(cx - r * 38 / 100, cy - r - 4, r * 76 / 100, r + 4 - r * 30 / 100, T);
-                  d->filled_rectangle(cx - 7, cy - r - 4, 14, r + 4, W);
-                  d->print(222, 92, id(ir_schrift_gross), W, TextAlign::CENTER, titel.c_str());
+                  d->filled_rectangle(cx - 8, cy - r - 4, 16, r + 4, W);
+                  d->print(228, 86, id(ir_schrift_gross), W, TextAlign::CENTER, titel.c_str());
                   unten(info);
                 } else if (art == "hoch" || art == "runter") {
-                  const int x = 70;
-                  if (art == "hoch") { d->filled_triangle(x, 22, x + 46, 74, x - 46, 74, W); d->filled_rectangle(x - 17, 74, 34, 64, W); }
-                  else { d->filled_triangle(x, 138, x + 46, 86, x - 46, 86, W); d->filled_rectangle(x - 17, 22, 34, 64, W); }
-                  d->print(212, 82, id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
+                  const int x = 64;
+                  if (art == "hoch") { d->filled_triangle(x, 14, x + 54, 80, x - 54, 80, W); d->filled_rectangle(x - 22, 80, 44, 78, W); }
+                  else { d->filled_triangle(x, 158, x + 54, 92, x - 54, 92, W); d->filled_rectangle(x - 22, 14, 44, 78, W); }
+                  d->print(218, 86, titel.size() > 2 ? id(ir_schrift_gross) : id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
                   unten(info);
                 } else if (art == "lauter" || art == "leiser") {
-                  const int x = 34, y = 42;
-                  d->filled_rectangle(x, y + 26, 24, 36, W);
-                  d->filled_triangle(x + 24, y + 26, x + 56, y, x + 56, y + 88, W);
-                  d->filled_triangle(x + 24, y + 26, x + 56, y + 88, x + 24, y + 62, W);
-                  d->filled_rectangle(x + 66, y + 38, 36, 12, W);
-                  if (art == "lauter") d->filled_rectangle(x + 78, y + 26, 12, 36, W);
-                  if (!titel.empty()) d->print(235, 86, id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
+                  const int x = 20, y = 30;
+                  d->filled_rectangle(x, y + 34, 30, 46, W);
+                  d->filled_triangle(x + 30, y + 34, x + 70, y, x + 70, y + 114, W);
+                  d->filled_triangle(x + 30, y + 34, x + 70, y + 114, x + 30, y + 80, W);
+                  d->filled_rectangle(x + 80, y + 51, 34, 12, W);
+                  if (art == "lauter") d->filled_rectangle(x + 91, y + 40, 12, 34, W);
+                  if (!titel.empty()) d->print(230, 86, titel.size() > 2 ? id(ir_schrift_gross) : id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
                   if (wert >= 0) {
                     int w = wert > 100 ? 100 : wert;
                     d->filled_rectangle(24, 176, 272, 38, Color(27, 36, 56));
@@ -542,7 +546,7 @@ script:
                     if (w > 0) d->filled_rectangle(27, 179, 266 * w / 100, 32, f);
                   }
                 } else if (art == "ziffer") {
-                  d->print(160, 88, id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
+                  d->print(160, 86, titel.size() > 2 ? id(ir_schrift_gross) : id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
                   unten(info);
                 } else {
                   // fehler: Text statt Symbol
@@ -550,7 +554,7 @@ script:
                   d->print(160, 160, id(ir_schrift_klein), f, TextAlign::CENTER, info.c_str());
                 }
                 IrZugriff::senden(d);
-            - delay: 3s
+            - delay: 4s                   # 04.12.2026 Nutzer: 4 s
             - if:
                 condition:
                   lambda: 'return id(ir_lern_schritt) < 0;'
