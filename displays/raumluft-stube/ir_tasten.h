@@ -131,8 +131,9 @@ inline bool ir_rc6a(const std::vector<int32_t> &t, uint32_t &daten, int &bits) {
     if (n < 1 || n > 4) break;
     for (int j = 0; j < n; j++) lv.push_back(t[k] > 0 ? 1 : 0);
   }
+  // 04.12.2026: NICHT "bit" nennen - im ESP-Framework ist bit(n) ein Makro (1 << n): bit(1) war immer 2 -> nie erkannt
   size_t p = 0;
-  auto bit = [&](int w) -> int {
+  auto rc6_halb = [&](int w) -> int {
     if (p + 2 * w > lv.size()) { if (p + w <= lv.size() && lv[p] == 1) { p += 2 * w; return 1; } return -1; }
     bool a1 = true, a0 = true, b1 = true, b0 = true;
     for (int j = 0; j < w; j++) { a1 &= lv[p + j] == 1; a0 &= lv[p + j] == 0; b1 &= lv[p + w + j] == 1; b0 &= lv[p + w + j] == 0; }
@@ -142,17 +143,17 @@ inline bool ir_rc6a(const std::vector<int32_t> &t, uint32_t &daten, int &bits) {
     return -2;
   };
   ir_rc6a_grund = 2;
-  if (bit(1) != 1) return false;                       // Startbit
+  if (rc6_halb(1) != 1) return false;                       // Startbit
   ir_rc6a_grund = 3;
   int modus = 0;
-  for (int j = 0; j < 3; j++) { int b = bit(1); if (b < 0) return false; modus = (modus << 1) | b; }
+  for (int j = 0; j < 3; j++) { int b = rc6_halb(1); if (b < 0) return false; modus = (modus << 1) | b; }
   ir_rc6a_grund = 4;
   if (modus != 6) return false;
   ir_rc6a_grund = 5;
-  if (bit(2) < 0) return false;                        // Trailer
+  if (rc6_halb(2) < 0) return false;                        // Trailer
   ir_rc6a_grund = 6;
   daten = 0; bits = 0;
-  while (bits < 32) { int b = bit(1); if (b < 0) break; daten = (daten << 1) | (uint32_t) b; bits++; }
+  while (bits < 32) { int b = rc6_halb(1); if (b < 0) break; daten = (daten << 1) | (uint32_t) b; bits++; }
   bool ok = bits == 32 || bits == 24 || bits == 20;   // nur volle Laengen, abgeschnittene Rahmen ergeben sonst falsche Codes
   if (ok) ir_rc6a_grund = 0;
   return ok;

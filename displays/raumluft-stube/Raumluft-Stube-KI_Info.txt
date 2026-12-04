@@ -259,3 +259,7 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   Ziffern; ha-konfiguration/ir_rohdaten_holen.py). Test-Firmware: ir_rc6a setzt ir_rc6a_grund (1 kein Kopf, 2 Start,
   3 Modusbit, 4 Modus, 5 Trailer, 6 zu wenig Bits, 0 ok); Sensor IR Rohdaten beginnt mit "g<Grund> b<Bits> n<Werte> | ".
   NICHT am Geraet getestet.
+04.12.2026 FEHLER GEFUNDEN: Test zeigte g2 (Startbit). Ursache: Lambda in ir_rc6a hiess "bit" - im ESP-Framework ist
+  bit(n) ein Makro (1 << n), bit(1) war immer 2 -> RC6A wurde am Geraet NIE erkannt (am PC schon). Umbenannt in
+  rc6_halb. Am PC mit dem Makro nachgestellt (alt g2, neu ok). Danach am Melder neu einlernen (VU+-Tasten waren als
+  wechselnde ROH-Codes gelernt). Grund-Anzeige "g.. b.. n.." im Sensor IR Rohdaten bleibt. NICHT am Geraet getestet.
