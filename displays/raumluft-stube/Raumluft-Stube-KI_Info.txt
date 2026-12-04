@@ -271,3 +271,6 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   aber gross: Pfeil + Nummer (ir_schrift_riesig 120 px, nur Ziffern), Power + EIN/AUS (64), Lautsprecher + Zahl + dicker
   Balken, Ziffern riesig mittig; Sendername unten in der Tastenfarbe 40 px, zu lang -> 30 (ir_schrift_name30) -> 20, notfalls
   gekuerzt. fb_taste gibt gross (EIN/AUS/Nummer/Lautstaerke) als titel. Kik ab 1.0.142 schickt kurze Namen. NICHT am Geraet.
+04.12.2026 FIX VOL+ = AUS (Nutzer: "bei plus gehts wieder ins Fire-Menue"): Box-Befehle nur noch aus FESTEN Tasten (ir_name /
+  IR_TASTEN), nicht aus gelernten Codes - eine gestoerte LG-Taste ergab einen ROH-Code, der wie die gelernte EIN/AUS aussah.
+  Ein/Aus nur einmal je 2 s (Seki wiederholt den Code). NICHT am Geraet getestet.

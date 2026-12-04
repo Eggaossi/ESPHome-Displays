@@ -350,6 +350,9 @@ script:
           }
           // ---- normaler Betrieb ----
           const char *name = ir_name(protokoll.c_str(), (uint32_t) adresse, (uint32_t) befehl);
+          // 04.12.2026: nur feste Tasten (IR_TASTEN) steuern die Box. Gelernte ROH-Codes sind unzuverlaessig: eine gestoerte
+          // LG-Taste (VOL +) ergab einen ROH-Code, der zufaellig wie die gelernte EIN/AUS aussah -> Box ging aus.
+          const char *fest = name;
           if (name == nullptr) name = ir_seki_name(id(ir_gelernt), code);
           char klein[48];
           if (adresse != 0)
@@ -360,10 +363,16 @@ script:
           id(ir_text_gross) = name != nullptr ? name : protokoll;
           id(ir_letzte_taste).publish_state(name != nullptr ? std::string(name) : std::string(klein));
           // 04.12.2026: Muttis Tasten direkt an den Kik-Player auf der Box (ohne HA)
-          std::string nm = name != nullptr ? name : "";
+          std::string nm = fest != nullptr ? fest : "";
           id(fb_n) = (nm == "TV EIN" || nm == "EIN/AUS") ? "einaus" : nm == "KANAL +" ? "plus" : nm == "KANAL -" ? "minus"
                    : nm == "LAUTER" ? "lauter" : nm == "LEISER" ? "leiser"
                    : (nm.size() == 1 && nm[0] >= '0' && nm[0] <= '9') ? "z" + nm : "";   // Ziffern (Kik ab 1.0.134)
+          // Ein/Aus nur einmal je Druck (die Seki wiederholt den Code, solange die Taste gedrueckt ist)
+          static uint32_t einaus_zeit = 0;
+          if (id(fb_n) == "einaus") {
+            if (millis() - einaus_zeit < 2000) id(fb_n) = "";
+            else einaus_zeit = millis();
+          }
           ESP_LOGI("ir", "Taste: %s (%s)", name != nullptr ? name : "unbekannt", klein);
       - if:
           condition:
