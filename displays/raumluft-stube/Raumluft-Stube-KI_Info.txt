@@ -241,3 +241,8 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   Die HA-Aktion fernbedienung_anzeige bleibt (unbenutzt). HA-Ereignis esphome.ir_stube weiter wie bisher.
   ACHTUNG: schwarze Seki-Taste (LG+Sat) sendet vermutlich denselben LG-Code -> schaltet den Kik-Player mit um.
   esphome config lokal OK. NICHT kompiliert hier, NICHT am Geraet getestet.
+
+04.12.2026 EINLERNEN NUR 6 TASTEN (Nutzer: 20 Tasten "langweilig"): IR_LERN_FOLGE {0,2,4,5,6,7} in ir_tasten.h = TV EIN,
+  EIN/AUS, LAUTER, KANAL +, LEISER, KANAL - (Reihenfolge wie auf der Seki). ir_lern_schritt zaehlt jetzt 0..5, Platz im
+  Speicher bleibt (ir_gelernt[20]); beim Start wird ir_lern_puffer = ir_gelernt kopiert, die anderen 14 bleiben erhalten.
+  Display "EINLERNEN n / 6". esphome config OK, NICHT am Geraet.

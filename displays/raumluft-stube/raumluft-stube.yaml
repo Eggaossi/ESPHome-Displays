@@ -96,15 +96,16 @@ interval:
           then:
             - lambda: |-
                 if (millis() - id(ir_lern_zeit) > 10000) {
-                  int s = id(ir_lern_schritt);
+                  int k = id(ir_lern_schritt);
+                  int s = IR_LERN_FOLGE[k];
                   id(ir_lern_puffer)[s] = 0;
                   id(ir_lern_info) = std::string("Nichts gekommen - ") + IR_SEKI_NAMEN[s] + " frei";
-                  id(ir_lern_schritt) = s + 1;
+                  id(ir_lern_schritt) = k + 1;
                   id(ir_lern_zeit) = millis();
                 }
             - if:
                 condition:
-                  lambda: 'return id(ir_lern_schritt) >= IR_SEKI_ANZAHL;'
+                  lambda: 'return id(ir_lern_schritt) >= IR_LERN_ANZAHL;'
                 then:
                   - script.execute: ir_lernen_ende
                 else:
@@ -313,26 +314,28 @@ script:
           if (protokoll != "ROH") { id(ir_dekodiert_zeit) = millis(); id(ir_roh_wert) = 0; }
           uint32_t code = ir_code(protokoll, adresse, befehl);
           // ---- Einlern-Modus ----
-          int s = id(ir_lern_schritt);
-          if (s >= 0 && s < IR_SEKI_ANZAHL) {
+          int k = id(ir_lern_schritt);
+          if (k >= 0 && k < IR_LERN_ANZAHL) {
+            int s = IR_LERN_FOLGE[k];
             id(ir_verbraucht) = true;
             if (millis() - id(ir_lern_sperre) < 700) return;   // Wiederholung derselben Taste (Taste noch gedrueckt)
             id(ir_lern_zeit) = millis();
             id(ir_lern_sperre) = millis();
             // gleicher Code wie eine schon gelernte Taste (z.B. Seki: EIN/AUS = TV) -> nicht doppelt, automatisch weiter
-            for (int i = 0; i < s; i++) {
+            for (int j = 0; j < k; j++) {
+              int i = IR_LERN_FOLGE[j];
               if (id(ir_lern_puffer)[i] == code) {
                 id(ir_lern_puffer)[s] = 0;
                 id(ir_lern_info) = std::string("Gleich wie ") + IR_SEKI_NAMEN[i] + " - weiter";
-                ESP_LOGI("ir", "Doppelt %d/%d: %s = %s", s + 1, IR_SEKI_ANZAHL, IR_SEKI_NAMEN[s], IR_SEKI_NAMEN[i]);
-                id(ir_lern_schritt) = s + 1;
+                ESP_LOGI("ir", "Doppelt %d/%d: %s = %s", k + 1, IR_LERN_ANZAHL, IR_SEKI_NAMEN[s], IR_SEKI_NAMEN[i]);
+                id(ir_lern_schritt) = k + 1;
                 return;
               }
             }
             id(ir_lern_puffer)[s] = code;
             id(ir_lern_info) = std::string("OK: ") + IR_SEKI_NAMEN[s];
-            ESP_LOGI("ir", "Gelernt %d/%d: %s = 0x%08X", s + 1, IR_SEKI_ANZAHL, IR_SEKI_NAMEN[s], (unsigned) code);
-            id(ir_lern_schritt) = s + 1;
+            ESP_LOGI("ir", "Gelernt %d/%d: %s = 0x%08X", k + 1, IR_LERN_ANZAHL, IR_SEKI_NAMEN[s], (unsigned) code);
+            id(ir_lern_schritt) = k + 1;
             return;
           }
           // ---- normaler Betrieb ----
@@ -357,7 +360,7 @@ script:
           then:
             - if:
                 condition:
-                  lambda: 'return id(ir_lern_schritt) >= IR_SEKI_ANZAHL;'
+                  lambda: 'return id(ir_lern_schritt) >= IR_LERN_ANZAHL;'
                 then:
                   - script.execute: ir_lernen_ende
                 else:
@@ -517,6 +520,7 @@ script:
       - script.stop: ir_einblenden
       - component.suspend: anzeige_tft
       - lambda: |-
+          id(ir_lern_puffer) = id(ir_gelernt);   // 04.12.2026: nur 6 Tasten neu, die anderen bleiben
           id(ir_lern_schritt) = 0;
           id(ir_lern_zeit) = millis();
           id(ir_lern_info) = "Seki auf den Melder richten";
@@ -526,14 +530,15 @@ script:
     mode: restart
     then:
       - lambda: |-
-          int s = id(ir_lern_schritt);
-          if (s < 0 || s >= IR_SEKI_ANZAHL) return;
+          int k = id(ir_lern_schritt);
+          if (k < 0 || k >= IR_LERN_ANZAHL) return;
+          int s = IR_LERN_FOLGE[k];
           auto *d = id(anzeige_tft);
           const Color GELB(255, 200, 0);
           d->fill(Color(20, 12, 0));
           for (int i = 0; i < 4; i++) d->rectangle(4 + i, 4 + i, 312 - 2 * i, 232 - 2 * i, GELB);
           char kopf[32];
-          snprintf(kopf, sizeof(kopf), "EINLERNEN  %d / %d", s + 1, IR_SEKI_ANZAHL);
+          snprintf(kopf, sizeof(kopf), "EINLERNEN  %d / %d", k + 1, IR_LERN_ANZAHL);
           d->print(160, 32, id(ir_schrift_klein), GELB, TextAlign::CENTER, kopf);
           d->horizontal_line(40, 52, 240, Color(130, 90, 0));
           d->print(160, 74, id(ir_schrift_klein), Color(200, 200, 200), TextAlign::CENTER, "Druecke:");
@@ -551,7 +556,7 @@ script:
           d->print(160, 200, id(ir_schrift_klein), farbe, TextAlign::CENTER, info.c_str());
           IrZugriff::senden(d);
           char st[96];
-          snprintf(st, sizeof(st), "%d / %d · Drücke: %s · %s", s + 1, IR_SEKI_ANZAHL, IR_SEKI_NAMEN[s], info.c_str());
+          snprintf(st, sizeof(st), "%d / %d · Drücke: %s · %s", k + 1, IR_LERN_ANZAHL, IR_SEKI_NAMEN[s], info.c_str());
           id(ir_lern_status).publish_state(st);
 
   - id: ir_lernen_ende
@@ -560,7 +565,7 @@ script:
       - lambda: |-
           // Ende kommt nur nach der letzten Taste; gespeichert wird, wenn mindestens eine Taste gelernt ist
           int anzahl = 0;
-          for (int i = 0; i < IR_SEKI_ANZAHL; i++) if (id(ir_lern_puffer)[i] != 0) anzahl++;
+          for (int j = 0; j < IR_LERN_ANZAHL; j++) if (id(ir_lern_puffer)[IR_LERN_FOLGE[j]] != 0) anzahl++;
           bool fertig = anzahl > 0;
           id(ir_lern_schritt) = -1;
           if (fertig) id(ir_gelernt) = id(ir_lern_puffer);
