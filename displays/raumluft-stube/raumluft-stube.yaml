@@ -36,6 +36,22 @@ logger:
 api:
   encryption:
     key: !secret raumluft_stube_api_key
+  # 04.12.2026: Einblendung fuer Muttis Seki-Fernbedienung, ausgeloest von HA (Automation Seki-Fernbedienung Mutti)
+  # HA-Aktion: esphome.co_ossi_stube_fernbedienung_anzeige  art = ein|aus|lauter|leiser|hoch|runter, wert -1 = ohne Balken
+  actions:
+    - action: fernbedienung_anzeige
+      variables:
+        art: string
+        titel: string
+        info: string
+        wert: int
+      then:
+        - script.execute:
+            id: fb_einblenden
+            art: !lambda 'return art;'
+            titel: !lambda 'return titel;'
+            info: !lambda 'return info;'
+            wert: !lambda 'return wert;'
 
 ota:
   - platform: esphome
@@ -235,7 +251,7 @@ switch:
     name: IR-Einblendung
     icon: mdi:remote-tv
     optimistic: true
-    restore_mode: RESTORE_DEFAULT_ON
+    restore_mode: ALWAYS_OFF      # 04.12.2026: nur noch zum Testen (zeigt jede Taste mit Code); Mutti sieht nur fb_einblenden
 
 button:
   - platform: template
@@ -252,11 +268,11 @@ font:
   - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
     id: ir_schrift_mittel
     size: 40
-    glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
   - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
     id: ir_schrift_klein
     size: 20
-    glyphs: " +-.:/?!0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+    glyphs: " +-.:/?!0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
 
 script:
   # Rohsignal: kurz warten; hat in der Zeit ein bekanntes Protokoll gemeldet, nichts tun, sonst als "ROH" weitergeben
@@ -374,6 +390,68 @@ script:
             lambda: 'return id(ir_lern_schritt) < 0;'
           then:
             - component.update: anzeige_tft
+
+  # 04.12.2026: Einblendung fuer Mutti (Mockup mockup_fernbedienung.html), 3 s, Farbe je Aktion, Symbol + Titel + Info/Balken
+  - id: fb_einblenden
+    mode: restart
+    parameters:
+      art: string
+      titel: string
+      info: string
+      wert: int
+    then:
+      - if:
+          condition:
+            lambda: 'return id(ir_lern_schritt) < 0;'
+          then:
+            - lambda: |-
+                auto *d = id(anzeige_tft);
+                Color f(79, 182, 255);                                   // hoch/runter: blau
+                if (art == "ein") f = Color(63, 210, 138);               // gruen
+                else if (art == "aus") f = Color(224, 96, 106);          // rot
+                else if (art == "lauter" || art == "leiser") f = Color(240, 192, 74);   // gelb
+                const Color BG(6, 10, 20);
+                const Color T((uint8_t) (6 + f.r * 18 / 100), (uint8_t) (10 + f.g * 18 / 100), (uint8_t) (20 + f.b * 18 / 100));
+                const Color W(255, 255, 255);
+                d->fill(BG);
+                d->filled_rectangle(8, 8, 304, 224, T);
+                for (int i = 0; i < 5; i++) d->rectangle(4 + i, 4 + i, 312 - 2 * i, 232 - 2 * i, f);
+                // Symbol (Mitte 160/70)
+                if (art == "ein" || art == "aus") {
+                  d->filled_circle(160, 72, 38, W);
+                  d->filled_circle(160, 72, 28, T);
+                  d->filled_rectangle(146, 26, 28, 30, T);
+                  d->filled_rectangle(155, 26, 10, 46, W);
+                } else if (art == "lauter" || art == "leiser") {
+                  d->filled_rectangle(112, 58, 20, 30, W);
+                  d->filled_triangle(132, 58, 156, 36, 156, 110, W);
+                  d->filled_triangle(132, 58, 156, 110, 132, 88, W);
+                  d->filled_rectangle(176, 69, 38, 9, W);
+                  if (art == "lauter") d->filled_rectangle(191, 54, 9, 38, W);
+                } else if (art == "hoch") {
+                  d->filled_triangle(160, 24, 204, 70, 116, 70, W);
+                  d->filled_rectangle(145, 70, 30, 44, W);
+                } else if (art == "runter") {
+                  d->filled_triangle(160, 118, 204, 72, 116, 72, W);
+                  d->filled_rectangle(145, 28, 30, 44, W);
+                }
+                // Titel gross, darunter Balken (Lautstaerke) oder Info
+                d->print(160, 152, id(ir_schrift_mittel), W, TextAlign::CENTER, titel.c_str());
+                if ((art == "lauter" || art == "leiser") && wert >= 0) {
+                  int w = wert > 100 ? 100 : wert;
+                  d->filled_rectangle(40, 182, 240, 20, Color(27, 36, 56));
+                  d->rectangle(40, 182, 240, 20, f);
+                  if (w > 0) d->filled_rectangle(42, 184, 236 * w / 100, 16, f);
+                } else if (!info.empty()) {
+                  d->print(160, 192, id(ir_schrift_klein), f, TextAlign::CENTER, info.c_str());
+                }
+                IrZugriff::senden(d);
+            - delay: 3s
+            - if:
+                condition:
+                  lambda: 'return id(ir_lern_schritt) < 0;'
+                then:
+                  - component.update: anzeige_tft
 
   # ---- Einlern-Modus (Knopf "IR-Tasten einlernen" in HA) ----
   - id: ir_lernen_start

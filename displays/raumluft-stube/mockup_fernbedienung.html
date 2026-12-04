@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CO-Melder Fernbedienung</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap">
+<style>
+/* VOICE: ruhig, gross, fuer Mutti auf 3 m lesbar
+   IDEA: die Einblendung am CO-Melder-Display (320x240) bei jedem Tastendruck, 3 s sichtbar
+   PICTURE: echte Display-Rahmen in Originalgroesse x2
+   COLOUR and TYPE: dunkelblau wie das Display, Farbe je Aktion; Roboto Condensed wie im Geraet
+   LAYOUT: Fall-Chips, Display gross, darunter alle Einblendungen klein nebeneinander */
+:root{color-scheme:dark;--bg:#0b0e17;--ink:#e6e9f2;--mut:#8a93a8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Roboto Condensed",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:720px;margin:0 auto;padding:18px 12px 40px}
+h1{font-size:26px;margin:0 0 4px;color:#f0c04a}
+.sub{color:var(--mut);margin:0 0 12px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #2a3350;background:#1c2336;color:var(--ink);font:700 14px "Roboto Condensed";cursor:pointer}
+.chips button.an{background:#f0c04a;color:#10141f;border-color:#f0c04a}
+.disp{width:100%;max-width:640px;aspect-ratio:4/3;border:12px solid #05070c;border-radius:10px;background:#000;container-type:inline-size;position:relative;overflow:hidden}
+.e{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5cqw;padding:5cqw;border:1.6cqw solid var(--f);border-radius:3cqw;background:radial-gradient(90% 80% at 50% 35%,color-mix(in srgb,var(--f) 22%,#0a1020),#060a14)}
+.sym{width:30cqw;height:30cqw}
+.t{font-size:13cqw;font-weight:700;line-height:1;color:#fff;text-align:center}
+.u{font-size:6cqw;color:var(--f);font-weight:700;text-align:center}
+.bar{width:80%;height:6cqw;border-radius:3cqw;background:#1b2438;overflow:hidden;border:.6cqw solid color-mix(in srgb,var(--f) 60%,#000)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--f) 70%,#fff),var(--f))}
+.zeit{position:absolute;left:0;bottom:0;height:1.2cqw;background:var(--f);animation:ab 3s linear forwards}
+@keyframes ab{from{width:100%}to{width:0}}
+.klein{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:16px}
+.klein .disp{border-width:5px;border-radius:6px}
+.klein p{margin:4px 0 0;font-size:13px;color:var(--mut);text-align:center}
+.neu{margin-top:20px;font-size:15px}.neu li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>CO-Melder: Einblendung Fernbedienung</h1>
+<p class="sub">Was Mutti am Melder sieht, wenn sie eine Taste drückt. 3 Sekunden, dann wieder die normale Anzeige. Antippen zum Ansehen.</p>
+<div class="chips" id="chips"></div>
+<div class="disp" id="gross"></div>
+<div class="klein" id="klein"></div>
+<div class="neu">
+<b>Tasten für Mutti</b> (alles andere macht nichts):
+<ul>
+<li><b>Fernseher EIN</b>: Box + LG an, Kik-Player startet mit Favorit 1</li>
+<li><b>Lauter / Leiser</b>: Lautstärke am LG, Balken zeigt den Stand (0–100)</li>
+<li><b>Programm + / −</b>: nächster / voriger Favorit im Kik-Player</li>
+<li><b>Fernseher AUS</b>: Box in Ruhe + LG aus</li>
+</ul>
+<p class="sub">Beispielwerte (Lautstärke 18, Sender). Ob der Sendername angezeigt werden kann, hängt davon ab, ob Home Assistant ihn von der Box bekommt, sonst nur „Programm +“.</p>
+</div>
+</div>
+<script>
+{
+const S={
+ ein:'<svg class="sym" viewBox="0 0 100 100"><path d="M50 12v34" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M28 26a32 32 0 1 0 44 0" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg>',
+ laut:'<svg class="sym" viewBox="0 0 100 100"><path d="M14 38h16l22-18v60L30 62H14z" fill="#fff"/><path d="M64 34q10 16 0 32M74 24q20 26 0 52" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M84 8v16M76 16h16" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>',
+ leis:'<svg class="sym" viewBox="0 0 100 100"><path d="M14 38h16l22-18v60L30 62H14z" fill="#fff"/><path d="M64 38q8 12 0 24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M76 16h16" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>',
+ hoch:'<svg class="sym" viewBox="0 0 100 100"><path d="M50 14L86 58H64v28H36V58H14z" fill="#fff"/></svg>',
+ runter:'<svg class="sym" viewBox="0 0 100 100"><path d="M50 86L86 42H64V14H36v28H14z" fill="#fff"/></svg>',
+};
+const F={
+ ein:{n:'Fernseher EIN',f:'#3fd28a',h:S.ein+'<div class="t">Fernseher EIN</div><div class="u">Favorit 1 · ORF 1</div>'},
+ laut:{n:'Lauter',f:'#f0c04a',h:S.laut+'<div class="t">Lauter 19</div><div class="bar"><i style="width:19%"></i></div>'},
+ leis:{n:'Leiser',f:'#f0c04a',h:S.leis+'<div class="t">Leiser 17</div><div class="bar"><i style="width:17%"></i></div>'},
+ hoch:{n:'Programm +',f:'#4fb6ff',h:S.hoch+'<div class="t">Programm +</div><div class="u">3 · ORF 1 HD</div>'},
+ runter:{n:'Programm −',f:'#4fb6ff',h:S.runter+'<div class="t">Programm −</div><div class="u">1 · ATV HD</div>'},
+ aus:{n:'Fernseher AUS',f:'#e0606a',h:S.ein+'<div class="t">Fernseher AUS</div><div class="u">Gute Nacht</div>'},
+};
+const bild=(k,zeit)=>`<div class="e" style="--f:${F[k].f}">${F[k].h}${zeit?'<i class="zeit"></i>':''}</div>`;
+const c=document.getElementById('chips');
+c.innerHTML=Object.entries(F).map(([k,v])=>`<button data-k="${k}">${v.n}</button>`).join('');
+function zeig(k){document.getElementById('gross').innerHTML=bild(k,true);c.querySelectorAll('button').forEach(b=>b.classList.toggle('an',b.dataset.k===k))}
+c.onclick=e=>{const k=e.target.dataset.k;if(k)zeig(k)};
+document.getElementById('klein').innerHTML=Object.keys(F).map(k=>`<div><div class="disp">${bild(k,false)}</div><p>${F[k].n}</p></div>`).join('');
+zeig('laut');
+}
+</script>
+</body>
+</html>

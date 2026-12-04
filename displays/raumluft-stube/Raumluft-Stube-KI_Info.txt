@@ -224,3 +224,12 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   ir_roh_pruefen gibt das Ergebnis nach 150 ms weiter, wenn ESPHome selbst nichts erkannt hat. Sensor IR Rohdaten nur
   noch bei echtem ROH. ACHTUNG: am Melder als ROH gelernte VU+-Tasten (Kanal +/-) neu einlernen (Code aendert sich).
   Decoder in Python an den Verlaufsdaten geprueft, NICHT am Geraet.
+
+04.12.2026 EINBLENDUNG FUER MUTTI (Nutzer "bau", Mockup mockup_fernbedienung.html =
+  https://claude.ai/artifact/KN3M2XmxFwoimYkUgNPJdK abgenommen): api-Aktion fernbedienung_anzeige (art, titel, info, wert)
+  -> HA-Aktion esphome.co_ossi_stube_fernbedienung_anzeige, Script fb_einblenden: Rahmen + Symbol in Farbe je Aktion
+  (ein gruen Power, aus rot Power, lauter/leiser gelb Lautsprecher +/- mit Balken 0-100, hoch/runter blau Pfeil),
+  Titel 40 px, Info 20 px, 3 s, dann normales Design. Ausgeloest von HA (Repo HA-Konfiguration,
+  automation_seki_fernbedienung.yaml). Alte Test-Einblendung (jede Taste mit Code, "SEKI") nur noch mit Schalter
+  "IR-Einblendung" (jetzt restore ALWAYS_OFF). Schrift mittel + klein mit Kleinbuchstaben/Umlauten.
+  esphome config 2026.x lokal OK (Ersatzschriften). NICHT kompiliert hier, NICHT am Geraet getestet.
