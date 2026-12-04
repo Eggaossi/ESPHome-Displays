@@ -277,15 +277,19 @@ font:
     size: 40
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
   # 04.12.2026 Mockup 4: riesige Zahlen (Sender, Lautstaerke) und mittlere Namenszeile
-  - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
+  - file: 'fonts/Cabaret.ttf'     # 04.12.2026 Nutzer: wie die Uhr (eigene Schrift, beim Bauen entschluesselt)
     id: ir_schrift_riesig
     size: 150
     glyphs: "0123456789"
-  - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
+  - file: { type: gfonts, family: Roboto Condensed, weight: 400 }   # Schrift B (normal, duenner)
     id: ir_schrift_name48
     size: 48
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
-  - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
+  - file: { type: gfonts, family: Roboto Condensed, weight: 400 }
+    id: ir_schrift_name40
+    size: 40
+    glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
+  - file: { type: gfonts, family: Roboto Condensed, weight: 400 }
     id: ir_schrift_name30
     size: 30
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
@@ -500,11 +504,11 @@ script:
                 const Color W(255, 255, 255);
                 d->fill(Color(6, 10, 20));
                 d->filled_rectangle(8, 8, 304, 224, T);
-                for (int i = 0; i < 5; i++) d->rectangle(4 + i, 4 + i, 312 - 2 * i, 232 - 2 * i, f);
+                for (int i = 0; i < 10; i++) d->rectangle(i, i, 320 - 2 * i, 240 - 2 * i, f);   // Rahmen 10 px
                 // Sendername unten: gross (40), zu lang -> 30, dann 20; notfalls hinten kuerzen
                 auto unten = [&](const std::string &t) {
                   if (t.empty()) return;
-                  esphome::font::Font *fs[4] = {id(ir_schrift_name48), id(ir_schrift_mittel), id(ir_schrift_name30), id(ir_schrift_klein)};
+                  esphome::font::Font *fs[4] = {id(ir_schrift_name48), id(ir_schrift_name40), id(ir_schrift_name30), id(ir_schrift_klein)};
                   std::string s = t;
                   int x1, y1, b, h;
                   for (auto *fo : fs) {
@@ -525,9 +529,10 @@ script:
                   d->print(228, 86, id(ir_schrift_gross), W, TextAlign::CENTER, titel.c_str());
                   unten(info);
                 } else if (art == "hoch" || art == "runter") {
-                  const int x = 64;
-                  if (art == "hoch") { d->filled_triangle(x, 14, x + 54, 80, x - 54, 80, W); d->filled_rectangle(x - 22, 80, 44, 78, W); }
-                  else { d->filled_triangle(x, 158, x + 54, 92, x - 54, 92, W); d->filled_rectangle(x - 22, 14, 44, 78, W); }
+                  // weisses Dreieck (Nutzer: schlicht, von weitem gut zu sehen)
+                  const int x = 72;
+                  if (art == "hoch") d->filled_triangle(x, 22, x + 56, 146, x - 56, 146, W);
+                  else d->filled_triangle(x, 150, x + 56, 26, x - 56, 26, W);
                   d->print(218, 86, titel.size() > 2 ? id(ir_schrift_gross) : id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
                   unten(info);
                 } else if (art == "lauter" || art == "leiser") {

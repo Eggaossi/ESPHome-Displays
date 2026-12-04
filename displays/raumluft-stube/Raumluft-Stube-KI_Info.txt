@@ -276,3 +276,6 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   Ein/Aus nur einmal je 2 s (Seki wiederholt den Code). NICHT am Geraet getestet.
 04.12.2026 GROESSER + 4 s (Foto Nutzer: am kleinen Display wirkt alles klein): Ziffern ir_schrift_riesig 150 px (3 Stellen ->
   gross 64), Sendername ir_schrift_name48 (-> 40 -> 30 -> 20), groesserer Pfeil/Power/Lautsprecher, Einblendung 4 s.
+04.12.2026 STIL WIE DIE UHR (Nutzer "Mach mal die und hald gross"): grosse Zahlen in Cabaret 150 px (eigene Schrift wie die
+  Uhr, fonts/Cabaret.ttf), Sendername Roboto Condensed normal (400) 48 -> 40 -> 30 -> 20, Pfeil = weisses Dreieck, Rahmen
+  10 px in der Tastenfarbe. Vorschau mit Cabaret nicht moeglich (Schrift verschluesselt). NICHT am Geraet getestet.
