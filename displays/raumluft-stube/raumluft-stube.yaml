@@ -509,7 +509,29 @@ script:
                 const Color T(0, 0, 0);
                 const Color W(210, 243, 119);   // 05.12.2026 Gelbgruen wie die Uhrzeit (Design luftsaeule_bogen)
                 d->fill(T);
-                for (int i = 0; i < 10; i++) d->rectangle(i, i, 320 - 2 * i, 240 - 2 * i, f);   // Rahmen 10 px
+                // 05.12.2026 Art-Deco-Rahmen (Nutzer "und Art Deco Rahmen", Mockup-ArtDeco-Rahmen): doppelter Rahmen,
+                // gestufte Ecken, kleiner Faecher oben und unten in der Mitte; Farbe = Taste
+                {
+                  const int m = 6, W2 = 320, H2 = 240;
+                  for (int i = 0; i < 3; i++) d->rectangle(m + i, m + i, W2 - 2 * (m + i), H2 - 2 * (m + i), f);
+                  d->rectangle(m + 7, m + 7, W2 - 2 * (m + 7), H2 - 2 * (m + 7), f);
+                  const int st[3][2] = {{26, 4}, {18, 12}, {10, 20}};
+                  for (int k = 0; k < 3; k++) {
+                    const int a = st[k][0], b = st[k][1];
+                    d->filled_rectangle(m, m, a, b, f);
+                    d->filled_rectangle(W2 - m - a, m, a, b, f);
+                    d->filled_rectangle(m, H2 - m - b, a, b, f);
+                    d->filled_rectangle(W2 - m - a, H2 - m - b, a, b, f);
+                  }
+                  for (int k = -3; k <= 3; k++) {
+                    for (int dx = 0; dx < 2; dx++) {
+                      d->line(160 + dx, m + 12, 160 + k * 14 + dx, m, f);
+                      d->line(160 + dx, H2 - 1 - m - 12, 160 + k * 14 + dx, H2 - 1 - m, f);
+                    }
+                  }
+                  d->filled_rectangle(150, m, 20, 4, f);
+                  d->filled_rectangle(150, H2 - m - 4, 20, 4, f);
+                }
                 // Sendername unten: gross (40), zu lang -> 30, dann 20; notfalls hinten kuerzen
                 auto unten = [&](const std::string &t) {
                   if (t.empty()) return;

@@ -293,3 +293,6 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
 05.12.2026 WIE DIE UHRZEIT (Nutzer: "Nummer und Name wie die aktuelle Uhrzeit, die ist schoen"): Zahlen und Namen in Cabaret
   (fonts/Cabaret.ttf wie die Uhr) und Gelbgruen 210,243,119 (wie GELBGRUEN im Design luftsaeule_bogen), auch die Symbole.
   Rahmen bleibt in der Tastenfarbe auf Schwarz. Umlaute in Cabaret ungeprueft (Bau schlaegt sonst fehl).
+05.12.2026 ART-DECO-RAHMEN (Nutzer "und Art Deco Rahmen", Mockup-ArtDeco-Rahmen bestaetigt "Ja bau so"): statt 10-px-Rahmen
+  doppelter Rahmen (3 px + 1 px innen), gestufte Ecken, kleiner Faecher oben/unten Mitte, Farbe = Taste, Hintergrund schwarz.
+  Nicht am Melder getestet.
