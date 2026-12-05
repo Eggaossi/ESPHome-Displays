@@ -277,23 +277,23 @@ font:
     size: 40
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
   # 04.12.2026 Mockup 4: riesige Zahlen (Sender, Lautstaerke) und mittlere Namenszeile
-  - file: { type: gfonts, family: Federo, weight: 400 }   # 05.12.2026 Nutzer: Art Deco "A" = Federo wie die Kik-App
+  - file: 'fonts/Cabaret.ttf'     # 05.12.2026 Nutzer: "Nummer und Name wie die Uhrzeit" (Cabaret, Gelbgruen)
     id: ir_schrift_riesig
     size: 180
     glyphs: "0123456789"
-  - file: { type: gfonts, family: Federo, weight: 400 }
+  - file: 'fonts/Cabaret.ttf'
     id: ir_schrift_laut
     size: 130
     glyphs: "0123456789"
-  - file: { type: gfonts, family: Federo, weight: 400 }
+  - file: 'fonts/Cabaret.ttf'
     id: ir_schrift_name48
     size: 48
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
-  - file: { type: gfonts, family: Federo, weight: 400 }
+  - file: 'fonts/Cabaret.ttf'
     id: ir_schrift_name40
     size: 40
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
-  - file: { type: gfonts, family: Federo, weight: 400 }
+  - file: 'fonts/Cabaret.ttf'
     id: ir_schrift_name30
     size: 30
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
@@ -507,7 +507,7 @@ script:
                 else if (art == "leiser") f = Color(255, 220, 0);                 // gelb
                 else if (art == "ziffer") f = Color(200, 0, 255);                 // violett
                 const Color T(0, 0, 0);
-                const Color W(255, 255, 255);
+                const Color W(210, 243, 119);   // 05.12.2026 Gelbgruen wie die Uhrzeit (Design luftsaeule_bogen)
                 d->fill(T);
                 for (int i = 0; i < 10; i++) d->rectangle(i, i, 320 - 2 * i, 240 - 2 * i, f);   // Rahmen 10 px
                 // Sendername unten: gross (40), zu lang -> 30, dann 20; notfalls hinten kuerzen
@@ -520,7 +520,7 @@ script:
                     d->get_text_bounds(160, 202, s.c_str(), fo, TextAlign::CENTER, &x1, &y1, &b, &h);
                     if (b <= 280 || fo == id(ir_schrift_klein)) {
                       while (b > 280 && s.size() > 3) { s.pop_back(); d->get_text_bounds(160, 202, s.c_str(), fo, TextAlign::CENTER, &x1, &y1, &b, &h); }
-                      d->print(160, 202, fo, f, TextAlign::CENTER, s.c_str());
+                      d->print(160, 202, fo, W, TextAlign::CENTER, s.c_str());   // Name wie die Uhrzeit
                       return;
                     }
                   }

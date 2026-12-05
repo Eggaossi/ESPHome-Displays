@@ -290,3 +290,6 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
 05.12.2026 SCHWARZ + SATTE FARBEN (Fotos Nutzer: Blau/Gruen kaum zu unterscheiden, Farben blass, Name stiess am Rand an):
   Hintergrund immer schwarz, Rahmen 10 px in satter Farbe (gruen 0,230,0 / blau 0,90,255 / rot / orange / gelb / violett),
   Name max. 280 px breit, Anzeige 6 s statt 4 s. Federo-Anzeige vom Nutzer am Geraet gesehen (Fotos 08:39).
+05.12.2026 WIE DIE UHRZEIT (Nutzer: "Nummer und Name wie die aktuelle Uhrzeit, die ist schoen"): Zahlen und Namen in Cabaret
+  (fonts/Cabaret.ttf wie die Uhr) und Gelbgruen 210,243,119 (wie GELBGRUEN im Design luftsaeule_bogen), auch die Symbole.
+  Rahmen bleibt in der Tastenfarbe auf Schwarz. Umlaute in Cabaret ungeprueft (Bau schlaegt sonst fehl).
