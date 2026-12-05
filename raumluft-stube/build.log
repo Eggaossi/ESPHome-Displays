@@ -1,0 +1,130 @@
+INFO ESPHome 2026.11.2
+INFO Reading configuration displays/raumluft-stube/raumluft-stube.yaml...
+WARNING 'ota' password wastes significant flash and RAM; using 'encryption' instead is recommended - see https://esphome.io/components/ota/esphome/#configuration-variables
+INFO Generating C++ source...
+INFO Setting CONFIG_LWIP_MAX_SOCKETS to 14 (TCP=6 [api=3, captive_portal=3], UDP=5 [captive_portal=1, mdns=2, web_server_idf=2], TCP_LISTEN=3 [api=1, ota=1, web_server_base=1])
+WARNING The 'ili9xxx' component is deprecated and will be removed in ESPHome 2027.5.0, migrate to 'mipi_spi' instead.
+INFO Compiling app... Build path: /home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube
+INFO Checking ESP-IDF 5.5.6 framework ...
+INFO Downloading ESP-IDF 5.5.6 framework ...
+INFO Patched /home/runner/.cache/esphome/idf/frameworks/5.5.6/tools/tools.json to skip installing tools ESPHome does not use (openocd, gdb, ULP toolchains).
+INFO Installing ESP-IDF 5.5.6 framework ...
+INFO Downloading 3 ESP-IDF tool archive(s): xtensa-esp-elf@esp-14.2.0_20260121, riscv32-esp-elf@esp-14.2.0_20260121, esp-rom-elfs@20260528
+Extracting 3 ESP-IDF tool archive(s) with 3 worker(s): xtensa-esp-elf@esp-14.2.0_20260121, riscv32-esp-elf@esp-14.2.0_20260121, esp-rom-elfs@20260528
+Extracting /home/runner/.cache/esphome/idf/dist/xtensa-esp-elf-14.2.0_20260121-x86_64-linux-gnu.tar.xz to /home/runner/.cache/esphome/idf/tools/xtensa-esp-elf/esp-14.2.0_20260121
+Extracting /home/runner/.cache/esphome/idf/dist/riscv32-esp-elf-14.2.0_20260121-x86_64-linux-gnu.tar.xz to /home/runner/.cache/esphome/idf/tools/riscv32-esp-elf/esp-14.2.0_20260121
+Extracting /home/runner/.cache/esphome/idf/dist/esp-rom-elfs-20260528.tar.gz to /home/runner/.cache/esphome/idf/tools/esp-rom-elfs/20260528
+extracted esp-rom-elfs@20260528
+extracted xtensa-esp-elf@esp-14.2.0_20260121
+extracted riscv32-esp-elf@esp-14.2.0_20260121
+Updating /home/runner/.cache/esphome/idf/idf-env.json
+Selected targets are: esp32c5, esp32s3, esp32h21, esp32c3, esp32h4, esp32p4, esp32s2, esp32, esp32c6, esp32c61, esp32c2, esp32h2
+Current system platform: linux-amd64
+Installing tools: xtensa-esp-elf, riscv32-esp-elf, esp-rom-elfs
+Skipping xtensa-esp-elf@esp-14.2.0_20260121 (already installed)
+Skipping riscv32-esp-elf@esp-14.2.0_20260121 (already installed)
+Skipping esp-rom-elfs@20260528 (already installed)
+INFO Checking ESP-IDF 5.5.6 Python environment ...
+INFO Downloading constraints file for ESP-IDF 5.5 ...
+INFO Installing ESP-IDF 5.5.6 Python dependencies ...
+INFO Serving IDF components from the local mirror at /home/runner/.cache/esphome/idf/component_mirror
+INFO Build configuration is up to date
+INFO Mirroring 6 IDF component(s) for offline builds...
+INFO Mirrored 6 IDF component(s) for offline builds
+INFO Compiling with a precompiled header (set ESPHOME_PCH_ENABLE=0 to disable)
+[0/2] Re-checking globbed directories...[1/2] Re-running CMake...
+-- Component directory /home/runner/.cache/esphome/idf/frameworks/5.5.6/components/esp_blockdev does not contain a CMakeLists.txt file. No component will be added
+-- Minimal build - OFF
+-- Building ESP-IDF components for target esp32s3
+-- Project sdkconfig file /home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube/sdkconfig.co-ossi-stube
+-- Compiler supported targets: xtensa-esp-elf
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+CMake Warning (author) at /usr/local/share/cmake-4.5/Modules/ExternalProject.cmake:2688 (message):
+  Policy CMP0225 is not set: ExternalProject sets CMAKE_INSTALL_PREFIX to
+  <INSTALL_DIR> in the default configure command.  Run "cmake --help-policy
+  CMP0225" for policy details.  Use the cmake_policy command to set the
+  policy and suppress this warning.
+  ExternalProject_Add(bootloader) uses the default configure command without
+  a CMAKE_INSTALL_PREFIX.  The OLD behavior leaves the external project's
+  install prefix at the CMake default; the NEW behavior sets it to
+  <INSTALL_DIR>.
+Call Stack (most recent call first):
+  /usr/local/share/cmake-4.5/Modules/ExternalProject.cmake:2833 (_ep_extract_configure_command)
+  /usr/local/share/cmake-4.5/Modules/ExternalProject.cmake:3316 (_ep_add_configure_command)
+  /home/runner/.cache/esphome/idf/frameworks/5.5.6/components/bootloader/project_include.cmake:131 (externalproject_add)
+  /home/runner/.cache/esphome/idf/frameworks/5.5.6/tools/cmake/build.cmake:471 (include)
+  /home/runner/.cache/esphome/idf/frameworks/5.5.6/tools/cmake/build.cmake:737 (__build_process_project_includes)
+  /home/runner/.cache/esphome/idf/frameworks/5.5.6/tools/cmake/project.cmake:752 (idf_build_process)
+  CMakeLists.txt:179 (project)
+This warning is for project developers.  Use -Wno-author to suppress it.
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- USING O3
+-- App "co-ossi-stube" version: 2026.11.2
+-- Configuring done (4.3s)
+-- Generating done (0.8s)
+-- Build files have been written to: /home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube/build
+[0/4] Re-checking globbed directories...[1/128] Performing build step for 'bootloader'[0/1] Re-running CMake...
+-- Component directory /home/runner/.cache/esphome/idf/frameworks/5.5.6/components/esp_blockdev does not contain a CMakeLists.txt file. No component will be added
+-- Minimal build - OFF
+-- Could not use 'git describe' to determine PROJECT_VER.
+-- Building ESP-IDF components for target esp32s3
+-- Project sdkconfig file /home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube/sdkconfig.co-ossi-stube
+-- Compiler supported targets: xtensa-esp-elf
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Bootloader project name: "bootloader" version: 1
+-- Configuring done (1.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube/build/bootloader
+[1/2] cd /home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube/build/bootloader/esp-idf/esptool_py && /home/runner/.cache/esphome/idf/penvs/5.5.6/bin/python /home/runner/.cache/esphome/idf/frameworks/5.5.6/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 /home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube/build/bootloader/bootloader.bin
+Bootloader binary size 0x5020 bytes. 0x2fe0 bytes (37%) free.
+[2/128] No install step for 'bootloader'[3/128] Completed 'bootloader'[4/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/cmake_pch.hxx.gch[5/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/adc/adc_sensor_common.cpp.obj[6/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/api/api_buffer.cpp.obj[7/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/adc/adc_sensor_esp32.cpp.obj[8/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/api/api_frame_helper.cpp.obj[9/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/api/api_frame_helper_noise.cpp.obj[10/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/api/api_overflow_buffer.cpp.obj[11/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/api/api_connection.cpp.obj[12/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/api/api_pb2_service.cpp.obj[13/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/api/api_pb2.cpp.obj[14/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/api/list_entities.cpp.obj[15/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/api/proto.cpp.obj[16/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/api/api_server.cpp.obj[17/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/binary_sensor/binary_sensor.cpp.obj[18/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/button/button.cpp.obj[19/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/api/subscribe_state.cpp.obj[20/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/api/user_services.cpp.obj[21/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/display/display_buffer.cpp.obj[22/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/display/rect.cpp.obj[23/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/captive_portal/captive_portal.cpp.obj[24/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/esp32/atexit_stubs.cpp.obj[25/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/esp32/crash_handler.cpp.obj[26/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/display/display.cpp.obj[27/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/esp32/core.cpp.obj[28/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/esp32/hal.cpp.obj[29/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/esp32/printf_stubs.cpp.obj[30/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/esp32/helpers.cpp.obj[31/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/esp32/gpio.cpp.obj[32/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/esp32/throw_stubs.cpp.obj[33/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/esp32/preferences.cpp.obj[34/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/esp32/vasprintf_stubs.cpp.obj[35/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/font/font.cpp.obj[36/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/esphome/ota/ota_esphome_noise.cpp.obj[37/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/esphome/ota/ota_esphome_inflate_session.cpp.obj[38/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/esphome/ota/ota_esphome_udp.cpp.obj[39/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/http_request/http_request.cpp.obj[40/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/esphome/ota/ota_esphome.cpp.obj[41/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/homeassistant/sensor/homeassistant_sensor.cpp.obj[42/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/i2c/i2c_bus_esp_idf.cpp.obj[43/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/i2c/i2c.cpp.obj[44/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/http_request/http_request_idf.cpp.obj[45/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/http_request/ota/ota_http_request.cpp.obj[46/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/http_request/update/http_request_update.cpp.obj[47/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/logger/logger.cpp.obj[48/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/logger/logger_esp32.cpp.obj[49/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/ili9xxx/ili9xxx_display.cpp.obj[50/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/md5/md5.cpp.obj[51/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/logger/task_log_buffer_esp32.cpp.obj[52/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/mdns/mdns_esp32.cpp.obj[53/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/network/network_component.cpp.obj[54/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/json/json_util.cpp.obj[55/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/noise/noise_handshake.cpp.obj[56/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/network/util.cpp.obj[57/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/mdns/mdns_component.cpp.obj[58/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/ota/ota_backend.cpp.obj[59/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/noise/noise.cpp.obj[60/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/ota/ota_backend_esp_idf.cpp.obj[61/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/remote_base/jvc_protocol.cpp.obj[62/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/remote_base/panasonic_protocol.cpp.obj[63/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/remote_base/nec_protocol.cpp.obj[64/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/remote_base/rc5_protocol.cpp.obj[65/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/remote_base/raw_protocol.cpp.obj[66/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/remote_base/remote_base.cpp.obj[67/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/remote_base/samsung36_protocol.cpp.obj[68/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/remote_base/samsung_protocol.cpp.obj[69/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/remote_base/rc6_protocol.cpp.obj[70/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/remote_base/sony_protocol.cpp.obj[71/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/remote_receiver/remote_receiver.cpp.obj[72/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/scd4x/scd4x.cpp.obj[73/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/remote_receiver/remote_receiver_rmt.cpp.obj[74/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/script/script.cpp.obj[75/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/sensirion_common/i2c_sensirion.cpp.obj[76/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/socket/bsd_sockets_impl.cpp.obj[77/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/sensor/sensor.cpp.obj[78/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/safe_mode/safe_mode.cpp.obj[79/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/sha256/sha256.cpp.obj[80/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/sensor/filter.cpp.obj[81/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/sntp/sntp_component.cpp.obj[82/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/socket/socket.cpp.obj[83/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/spi/spi.cpp.obj[84/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/spi/spi_esp_idf.cpp.obj[85/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/template/sensor/template_sensor.cpp.obj[86/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/switch/switch.cpp.obj[87/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/template/binary_sensor/template_binary_sensor.cpp.obj[88/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/template/switch/template_switch.cpp.obj[89/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/unicode/unicode.cpp.obj[90/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/template/text_sensor/template_text_sensor.cpp.obj[91/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/time/real_time_clock.cpp.obj[92/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/text_sensor/text_sensor.cpp.obj[93/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/update/update_entity.cpp.obj[94/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/time/posix_tz.cpp.obj[95/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/watchdog/watchdog.cpp.obj[96/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/web_server_base/origin.cpp.obj[97/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/web_server_idf/sse_chunk.cpp.obj[98/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/web_server_base/dns_server_esp32_idf.cpp.obj[99/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/web_server_base/web_server_base.cpp.obj[100/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/web_server_idf/utils.cpp.obj[101/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/web_server_idf/multipart.cpp.obj[102/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/web_server/ota/ota_web_server.cpp.obj[103/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/core/application.cpp.obj[104/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/core/build_info_data.cpp.obj[105/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/core/alloc_helpers.cpp.obj[106/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/web_server_idf/web_server_idf.cpp.obj[107/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/core/color.cpp.obj[108/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/core/gpio.cpp.obj[109/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/core/component.cpp.obj[110/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/wifi/wifi_component_esp_idf.cpp.obj[111/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/core/entity_base.cpp.obj[112/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/wifi/wifi_component.cpp.obj[113/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/core/log.cpp.obj[114/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/core/component_iterator.cpp.obj[115/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/core/scheduler.cpp.obj[116/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/core/static_task.cpp.obj[117/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/core/time.cpp.obj[118/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/core/wake/wake_freertos.cpp.obj[119/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/esphome/core/helpers.cpp.obj[120/128] Building CXX object esp-idf/src/CMakeFiles/__idf_src.dir/main.cpp.obj[121/128] Linking C static library esp-idf/src/libsrc.a[122/128] Linking CXX executable co-ossi-stube.elf[122/128] cd /home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube/build && /usr/local/bin/cmake -D "IDF_SIZE_TOOL=/home/runner/.cache/esphome/idf/penvs/5.5.6/bin/python;-m;esp_idf_size" -D MAP_FILE=/home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube/build/co-ossi-stube.map -D OUTPUT_JSON= -P /home/runner/.cache/esphome/idf/frameworks/5.5.6/tools/cmake/run_size_tool.cmake
+┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Memory Type/Section ┃ Used [bytes] ┃ Used [%] ┃ Remain [bytes] ┃ Total [bytes] ┃
+┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ Flash Code          │       837244 │          │                │               │
+│    .text            │       837244 │          │                │               │
+│ Flash Data          │       384108 │          │                │               │
+│    .rodata          │       383852 │          │                │               │
+│    .appdesc         │          256 │          │                │               │
+│ DIRAM               │       110003 │    32.19 │         231757 │        341760 │
+│    .text            │        57727 │    16.89 │                │               │
+│    .bss             │        33280 │     9.74 │                │               │
+│    .data            │        18996 │     5.56 │                │               │
+│ IRAM                │        16384 │    100.0 │              0 │         16384 │
+│    .text            │        15356 │    93.73 │                │               │
+│    .vectors         │         1028 │     6.27 │                │               │
+│ RTC SLOW            │           32 │     0.39 │           8160 │          8192 │
+│    .force_slow      │           32 │     0.39 │                │               │
+│ RTC FAST            │           24 │     0.29 │           8168 │          8192 │
+│    .rtc_reserved    │           24 │     0.29 │                │               │
+└─────────────────────┴──────────────┴──────────┴────────────────┴───────────────┘
+Total image size: 1314491 bytes (.bin may be padded larger)
+[123/128] Generating binary image from built executable
+esptool.py v4.14.0
+Creating esp32s3 image...
+Merged 2 ELF sections
+Successfully created esp32s3 image.
+Generated /home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube/build/co-ossi-stube.bin
+[124/128] cd /home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube/build/esp-idf/esptool_py && /home/runner/.cache/esphome/idf/penvs/5.5.6/bin/python /home/runner/.cache/esphome/idf/frameworks/5.5.6/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube/build/partition_table/partition-table.bin /home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube/build/co-ossi-stube.bin
+co-ossi-stube.bin binary size 0x140f30 bytes. Smallest app partition is 0x1c0000 bytes. 0x7f0d0 bytes (28%) free.
+RAM:   [===       ]  32.2% (used 110003 bytes from 341760 bytes)
+Flash: [=======   ]  71.6% (used 1314491 bytes from 1835008 bytes)
+INFO Creating factory.bin...
+INFO Created: /home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube/build/firmware.factory.bin
+INFO Created: /home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube/build/firmware.ota.bin
+INFO Created: /home/runner/work/ESPHome-Displays/ESPHome-Displays/displays/raumluft-stube/.esphome/build/co-ossi-stube/build/firmware.elf
+INFO Build Info: config_hash=0x3844d873 build_time_str=2026-12-05 11:38:14 +0000
+INFO Successfully compiled program.
