@@ -296,3 +296,8 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
 05.12.2026 ART-DECO-RAHMEN (Nutzer "und Art Deco Rahmen", Mockup-ArtDeco-Rahmen bestaetigt "Ja bau so"): statt 10-px-Rahmen
   doppelter Rahmen (3 px + 1 px innen), gestufte Ecken, kleiner Faecher oben/unten Mitte, Farbe = Taste, Hintergrund schwarz.
   Nicht am Melder getestet.
+05.12.2026 12:36 FEDERO + ABSTAND (Foto Nutzer: "2 klebt" am Sendernamen, Wunsch andere Schrift, gewaehlt D = Federo wie die
+  Kik-App): ir_schrift_riesig/laut/name48/40/30 wieder Federo (gfonts) statt Cabaret. Nummer jetzt BASELINE_CENTER bei y 150
+  (Federo 180: Ziffern 122 px -> y 28..150), Name BASELINE_CENTER bei y 206 (Gross bis 171, Umlaut-Punkte bis 162) -> mind.
+  12 px Luft. Lautstaerke-Zahl unveraendert (Mitte 86). Vorschau mit echter Federo (PIL, "2 SIXX", "188 Aegypten Kanal")
+  geprueft. NICHT kompiliert hier, NICHT am Geraet getestet.

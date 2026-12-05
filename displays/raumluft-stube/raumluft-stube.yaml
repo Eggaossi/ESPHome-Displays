@@ -277,23 +277,23 @@ font:
     size: 40
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
   # 04.12.2026 Mockup 4: riesige Zahlen (Sender, Lautstaerke) und mittlere Namenszeile
-  - file: 'fonts/Cabaret.ttf'     # 05.12.2026 Nutzer: "Nummer und Name wie die Uhrzeit" (Cabaret, Gelbgruen)
+  - file: { type: gfonts, family: Federo, weight: 400 }   # 05.12.2026 12:36 Nutzer "D mal": wieder Federo (Cabaret klebte)
     id: ir_schrift_riesig
     size: 180
     glyphs: "0123456789"
-  - file: 'fonts/Cabaret.ttf'
+  - file: { type: gfonts, family: Federo, weight: 400 }
     id: ir_schrift_laut
     size: 130
     glyphs: "0123456789"
-  - file: 'fonts/Cabaret.ttf'
+  - file: { type: gfonts, family: Federo, weight: 400 }
     id: ir_schrift_name48
     size: 48
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
-  - file: 'fonts/Cabaret.ttf'
+  - file: { type: gfonts, family: Federo, weight: 400 }
     id: ir_schrift_name40
     size: 40
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
-  - file: 'fonts/Cabaret.ttf'
+  - file: { type: gfonts, family: Federo, weight: 400 }
     id: ir_schrift_name30
     size: 30
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
@@ -539,10 +539,12 @@ script:
                   std::string s = t;
                   int x1, y1, b, h;
                   for (auto *fo : fs) {
-                    d->get_text_bounds(160, 202, s.c_str(), fo, TextAlign::CENTER, &x1, &y1, &b, &h);
+                    d->get_text_bounds(160, 206, s.c_str(), fo, TextAlign::BASELINE_CENTER, &x1, &y1, &b, &h);
                     if (b <= 280 || fo == id(ir_schrift_klein)) {
-                      while (b > 280 && s.size() > 3) { s.pop_back(); d->get_text_bounds(160, 202, s.c_str(), fo, TextAlign::CENTER, &x1, &y1, &b, &h); }
-                      d->print(160, 202, fo, W, TextAlign::CENTER, s.c_str());   // Name wie die Uhrzeit
+                      while (b > 280 && s.size() > 3) { s.pop_back(); d->get_text_bounds(160, 206, s.c_str(), fo, TextAlign::BASELINE_CENTER, &x1, &y1, &b, &h); }
+                      // 05.12.2026 12:36 Foto Nutzer "klebt": Grundlinie fest 206 (Federo 48: Grossbuchstaben bis y 171,
+                      // Umlaut-Punkte bis 162, Unterlaengen bis 217) -> immer mind. 12 px unter der Nummer
+                      d->print(160, 206, fo, W, TextAlign::BASELINE_CENTER, s.c_str());
                       return;
                     }
                   }
@@ -558,7 +560,10 @@ script:
                 } else if (art == "hoch" || art == "runter" || art == "ziffer") {
                   // 05.12.2026 (Nutzer "Logo wegtun", Mockup melder_ohne_logo, Schrift Federo wie die Kik-App):
                   // Nummer riesig in der Mitte, darunter der Name. Keine Pfeile, Rahmenfarbe = Richtung.
-                  d->print(160, 84, titel.size() > 3 ? id(ir_schrift_gross) : id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
+                  // 05.12.2026 12:36 (Foto: "2" klebte am Namen): Nummer auf Grundlinie 150 statt Mitte 84.
+                  // Federo 180: Ziffern 122 px hoch -> y 28..150, 3 Stellen 256 px breit; Name beginnt fruehestens y 162.
+                  if (titel.size() > 3) d->print(160, 150, id(ir_schrift_gross), W, TextAlign::BASELINE_CENTER, titel.c_str());
+                  else d->print(160, 150, id(ir_schrift_riesig), W, TextAlign::BASELINE_CENTER, titel.c_str());
                   unten(info);
                 } else if (art == "lauter" || art == "leiser") {
                   const int x = 20, y = 30;
