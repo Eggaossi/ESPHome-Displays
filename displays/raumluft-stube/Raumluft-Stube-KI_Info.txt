@@ -279,3 +279,8 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
 04.12.2026 STIL WIE DIE UHR (Nutzer "Mach mal die und hald gross"): grosse Zahlen in Cabaret 150 px (eigene Schrift wie die
   Uhr, fonts/Cabaret.ttf), Sendername Roboto Condensed normal (400) 48 -> 40 -> 30 -> 20, Pfeil = weisses Dreieck, Rahmen
   10 px in der Tastenfarbe. Vorschau mit Cabaret nicht moeglich (Schrift verschluesselt). NICHT am Geraet getestet.
+05.12.2026 SENDERLOGO (Nutzer "Pfeile weglassen ... mit Logo", "Bau mal alles", Mockup melder_logo_mockup): hoch/runter/
+  ziffer gleich aufgebaut: links Logo-Platz 110x110 (dunkel, dann Logo), rechts Nummer Cabaret, darunter Name; keine Pfeile,
+  Rahmenfarbe = Richtung (gruen hoch, blau runter, violett Ziffer). online_image fb_logo (PNG, RGB565, 110x110) holt
+  http://<box>:8766/logo?nr=N&t=.. (Kik ab 1.0.145), on_download_finished zeichnet es, wenn fb_logo_platz noch an ist.
+  NICHT am Geraet getestet (Speicher/online_image ungetestet).

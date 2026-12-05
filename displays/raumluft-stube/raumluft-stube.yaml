@@ -61,6 +61,25 @@ ota:
     password: !secret ota_password
   - platform: http_request
 
+# 05.12.2026: Senderlogo fuer die Fernbedienungs-Einblendung (Kik-Player ab 1.0.145 liefert /logo als PNG 110x110)
+online_image:
+  - id: fb_logo
+    url: "http://${box_ip}:8766/logo"
+    format: PNG
+    type: RGB565
+    resize: 110x110
+    update_interval: never
+    on_download_finished:
+      then:
+        - lambda: |-
+            if (!id(fb_logo_platz) || id(ir_lern_schritt) >= 0) return;
+            auto *d = id(anzeige_tft);
+            d->image(20, 24, id(fb_logo));
+            IrZugriff::senden(d);
+    on_error:
+      then:
+        - logger.log: "Senderlogo: nicht geladen"
+
 http_request:
   verify_ssl: false
   timeout: 10s                    # 04.12.2026: 30 -> 10 s, damit eine nicht erreichbare Box den Melder nicht lange aufhaelt
@@ -232,6 +251,9 @@ globals:
   - id: ir_lern_sperre            # millis() der letzten gelernten Taste: 0,7 s danach nichts (Wiederhol-Rahmen)
     type: uint32_t
     initial_value: '0'
+  - id: fb_logo_platz             # 05.12.2026: gerade wird eine Einblendung mit Logo-Platz gezeigt
+    type: bool
+    initial_value: 'false'
   - id: fb_n                      # 04.12.2026: Befehl an den Kik-Player (einaus/plus/minus/lauter/leiser, z0-z9), leer = keiner
     type: std::string
   - id: ir_verbraucht             # Taste wurde vom Einlern-Modus geschluckt
@@ -473,6 +495,12 @@ script:
                   else { art = "fehler"; gross = "Fehler"; info = name; v = -1; }
                   ESP_LOGI("fb", "Box: %s -> %s / %s", body.c_str(), gross.c_str(), info.c_str());
                   id(fb_einblenden).execute(art, gross, info, v);
+                  // 05.12.2026: Senderlogo von der Box holen (PNG 110x110), erscheint links, sobald es da ist
+                  id(fb_logo_platz) = (art == "hoch" || art == "runter" || art == "ziffer") && !nr.empty();
+                  if (id(fb_logo_platz)) {
+                    id(fb_logo).set_url(std::string("http://${box_ip}:8766/logo?nr=") + nr + "&t=" + to_string(millis()));
+                    id(fb_logo).update();
+                  }
           on_error:
             then:
               - script.execute: { id: fb_einblenden, art: "fehler", titel: "Box antwortet nicht", info: "Box an? In Kik Fernbedienung an?", wert: -1 }
@@ -528,12 +556,11 @@ script:
                   d->filled_rectangle(cx - 8, cy - r - 4, 16, r + 4, W);
                   d->print(228, 86, id(ir_schrift_gross), W, TextAlign::CENTER, titel.c_str());
                   unten(info);
-                } else if (art == "hoch" || art == "runter") {
-                  // weisses Dreieck (Nutzer: schlicht, von weitem gut zu sehen)
-                  const int x = 72;
-                  if (art == "hoch") d->filled_triangle(x, 22, x + 56, 146, x - 56, 146, W);
-                  else d->filled_triangle(x, 150, x + 56, 26, x - 56, 26, W);
-                  d->print(218, 86, titel.size() > 2 ? id(ir_schrift_gross) : id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
+                } else if (art == "hoch" || art == "runter" || art == "ziffer") {
+                  // 05.12.2026 (Nutzer "mit Logo"): links Platz fuer das Senderlogo (kommt kurz danach von der Box,
+                  // fb_logo_zeigen), rechts die Nummer gross, darunter der Name. Keine Pfeile, Farbe = Richtung.
+                  d->filled_rectangle(20, 24, 110, 110, Color(40, 48, 66));
+                  d->print(232, 80, titel.size() > 2 ? id(ir_schrift_gross) : id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
                   unten(info);
                 } else if (art == "lauter" || art == "leiser") {
                   const int x = 20, y = 30;
@@ -550,9 +577,6 @@ script:
                     d->rectangle(25, 177, 270, 36, f);
                     if (w > 0) d->filled_rectangle(27, 179, 266 * w / 100, 32, f);
                   }
-                } else if (art == "ziffer") {
-                  d->print(160, 86, titel.size() > 2 ? id(ir_schrift_gross) : id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
-                  unten(info);
                 } else {
                   // fehler: Text statt Symbol
                   d->print(160, 90, id(ir_schrift_name30), W, TextAlign::CENTER, titel.c_str());
@@ -560,6 +584,7 @@ script:
                 }
                 IrZugriff::senden(d);
             - delay: 4s                   # 04.12.2026 Nutzer: 4 s
+            - lambda: 'id(fb_logo_platz) = false;' 
             - if:
                 condition:
                   lambda: 'return id(ir_lern_schritt) < 0;'
