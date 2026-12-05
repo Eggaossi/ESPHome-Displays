@@ -61,25 +61,6 @@ ota:
     password: !secret ota_password
   - platform: http_request
 
-# 05.12.2026: Senderlogo fuer die Fernbedienungs-Einblendung (Kik-Player ab 1.0.145 liefert /logo als PNG 110x110)
-online_image:
-  - id: fb_logo
-    url: "http://${box_ip}:8766/logo"
-    format: PNG
-    type: RGB565
-    resize: 110x110
-    update_interval: never
-    on_download_finished:
-      then:
-        - lambda: |-
-            if (!id(fb_logo_platz) || id(ir_lern_schritt) >= 0) return;
-            auto *d = id(anzeige_tft);
-            d->image(20, 24, id(fb_logo));
-            IrZugriff::senden(d);
-    on_error:
-      then:
-        - logger.log: "Senderlogo: nicht geladen"
-
 http_request:
   verify_ssl: false
   timeout: 10s                    # 04.12.2026: 30 -> 10 s, damit eine nicht erreichbare Box den Melder nicht lange aufhaelt
@@ -251,9 +232,6 @@ globals:
   - id: ir_lern_sperre            # millis() der letzten gelernten Taste: 0,7 s danach nichts (Wiederhol-Rahmen)
     type: uint32_t
     initial_value: '0'
-  - id: fb_logo_platz             # 05.12.2026: gerade wird eine Einblendung mit Logo-Platz gezeigt
-    type: bool
-    initial_value: 'false'
   - id: fb_n                      # 04.12.2026: Befehl an den Kik-Player (einaus/plus/minus/lauter/leiser, z0-z9), leer = keiner
     type: std::string
   - id: ir_verbraucht             # Taste wurde vom Einlern-Modus geschluckt
@@ -299,19 +277,23 @@ font:
     size: 40
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
   # 04.12.2026 Mockup 4: riesige Zahlen (Sender, Lautstaerke) und mittlere Namenszeile
-  - file: 'fonts/Cabaret.ttf'     # 04.12.2026 Nutzer: wie die Uhr (eigene Schrift, beim Bauen entschluesselt)
+  - file: { type: gfonts, family: Federo, weight: 400 }   # 05.12.2026 Nutzer: Art Deco "A" = Federo wie die Kik-App
     id: ir_schrift_riesig
-    size: 150
+    size: 180
     glyphs: "0123456789"
-  - file: { type: gfonts, family: Roboto Condensed, weight: 400 }   # Schrift B (normal, duenner)
+  - file: { type: gfonts, family: Federo, weight: 400 }
+    id: ir_schrift_laut
+    size: 130
+    glyphs: "0123456789"
+  - file: { type: gfonts, family: Federo, weight: 400 }
     id: ir_schrift_name48
     size: 48
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
-  - file: { type: gfonts, family: Roboto Condensed, weight: 400 }
+  - file: { type: gfonts, family: Federo, weight: 400 }
     id: ir_schrift_name40
     size: 40
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
-  - file: { type: gfonts, family: Roboto Condensed, weight: 400 }
+  - file: { type: gfonts, family: Federo, weight: 400 }
     id: ir_schrift_name30
     size: 30
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
@@ -495,12 +477,6 @@ script:
                   else { art = "fehler"; gross = "Fehler"; info = name; v = -1; }
                   ESP_LOGI("fb", "Box: %s -> %s / %s", body.c_str(), gross.c_str(), info.c_str());
                   id(fb_einblenden).execute(art, gross, info, v);
-                  // 05.12.2026: Senderlogo von der Box holen (PNG 110x110), erscheint links, sobald es da ist
-                  id(fb_logo_platz) = (art == "hoch" || art == "runter" || art == "ziffer") && !nr.empty();
-                  if (id(fb_logo_platz)) {
-                    id(fb_logo).set_url(std::string("http://${box_ip}:8766/logo?nr=") + nr + "&t=" + to_string(millis()));
-                    id(fb_logo).update();
-                  }
           on_error:
             then:
               - script.execute: { id: fb_einblenden, art: "fehler", titel: "Box antwortet nicht", info: "Box an? In Kik Fernbedienung an?", wert: -1 }
@@ -557,10 +533,9 @@ script:
                   d->print(228, 86, id(ir_schrift_gross), W, TextAlign::CENTER, titel.c_str());
                   unten(info);
                 } else if (art == "hoch" || art == "runter" || art == "ziffer") {
-                  // 05.12.2026 (Nutzer "mit Logo"): links Platz fuer das Senderlogo (kommt kurz danach von der Box,
-                  // fb_logo_zeigen), rechts die Nummer gross, darunter der Name. Keine Pfeile, Farbe = Richtung.
-                  d->filled_rectangle(20, 24, 110, 110, Color(40, 48, 66));
-                  d->print(232, 80, titel.size() > 2 ? id(ir_schrift_gross) : id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
+                  // 05.12.2026 (Nutzer "Logo wegtun", Mockup melder_ohne_logo, Schrift Federo wie die Kik-App):
+                  // Nummer riesig in der Mitte, darunter der Name. Keine Pfeile, Rahmenfarbe = Richtung.
+                  d->print(160, 84, titel.size() > 3 ? id(ir_schrift_gross) : id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
                   unten(info);
                 } else if (art == "lauter" || art == "leiser") {
                   const int x = 20, y = 30;
@@ -569,7 +544,7 @@ script:
                   d->filled_triangle(x + 30, y + 34, x + 70, y + 114, x + 30, y + 80, W);
                   d->filled_rectangle(x + 80, y + 51, 34, 12, W);
                   if (art == "lauter") d->filled_rectangle(x + 91, y + 40, 12, 34, W);
-                  if (!titel.empty()) d->print(230, 86, titel.size() > 2 ? id(ir_schrift_gross) : id(ir_schrift_riesig), W, TextAlign::CENTER, titel.c_str());
+                  if (!titel.empty()) d->print(222, 86, titel.size() > 2 ? id(ir_schrift_gross) : id(ir_schrift_laut), W, TextAlign::CENTER, titel.c_str());
                   if (wert >= 0) {
                     int w = wert > 100 ? 100 : wert;
                     d->filled_rectangle(24, 176, 272, 38, Color(27, 36, 56));
@@ -584,7 +559,6 @@ script:
                 }
                 IrZugriff::senden(d);
             - delay: 4s                   # 04.12.2026 Nutzer: 4 s
-            - lambda: 'id(fb_logo_platz) = false;' 
             - if:
                 condition:
                   lambda: 'return id(ir_lern_schritt) < 0;'

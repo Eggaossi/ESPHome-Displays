@@ -284,3 +284,6 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   Rahmenfarbe = Richtung (gruen hoch, blau runter, violett Ziffer). online_image fb_logo (PNG, RGB565, 110x110) holt
   http://<box>:8766/logo?nr=N&t=.. (Kik ab 1.0.145), on_download_finished zeichnet es, wenn fb_logo_platz noch an ist.
   NICHT am Geraet getestet (Speicher/online_image ungetestet).
+05.12.2026 LOGO WIEDER RAUS (Nutzer: "laedt nicht gescheit"), Mockup melder_ohne_logo + Schrift "A" Federo (wie Kik-App):
+  hoch/runter/ziffer = Nummer Federo 180 px mittig, Name Federo 48 -> 40 -> 30 -> 20 darunter, keine Pfeile, Rahmenfarbe =
+  Richtung. Lautstaerke-Zahl Federo 130 (ir_schrift_laut). online_image/fb_logo entfernt. NICHT am Geraet getestet.
