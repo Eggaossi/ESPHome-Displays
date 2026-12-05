@@ -287,3 +287,6 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
 05.12.2026 LOGO WIEDER RAUS (Nutzer: "laedt nicht gescheit"), Mockup melder_ohne_logo + Schrift "A" Federo (wie Kik-App):
   hoch/runter/ziffer = Nummer Federo 180 px mittig, Name Federo 48 -> 40 -> 30 -> 20 darunter, keine Pfeile, Rahmenfarbe =
   Richtung. Lautstaerke-Zahl Federo 130 (ir_schrift_laut). online_image/fb_logo entfernt. NICHT am Geraet getestet.
+05.12.2026 SCHWARZ + SATTE FARBEN (Fotos Nutzer: Blau/Gruen kaum zu unterscheiden, Farben blass, Name stiess am Rand an):
+  Hintergrund immer schwarz, Rahmen 10 px in satter Farbe (gruen 0,230,0 / blau 0,90,255 / rot / orange / gelb / violett),
+  Name max. 280 px breit, Anzeige 6 s statt 4 s. Federo-Anzeige vom Nutzer am Geraet gesehen (Fotos 08:39).

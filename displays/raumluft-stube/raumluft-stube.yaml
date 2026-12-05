@@ -498,16 +498,17 @@ script:
           then:
             - lambda: |-
                 auto *d = id(anzeige_tft);
-                Color f(79, 140, 255);                                            // runter: blau
-                if (art == "ein" || art == "hoch") f = Color(63, 210, 138);       // gruen
-                else if (art == "aus" || art == "fehler") f = Color(224, 96, 106); // rot
-                else if (art == "lauter") f = Color(255, 160, 60);                // orange
-                else if (art == "leiser") f = Color(240, 210, 74);                // gelb
-                else if (art == "ziffer") f = Color(190, 120, 255);               // violett
-                const Color T((uint8_t) (6 + f.r * 18 / 100), (uint8_t) (10 + f.g * 18 / 100), (uint8_t) (20 + f.b * 18 / 100));
+                // 05.12.2026 Foto Nutzer: am Display wirken die Farben blass (Blau/Gruen kaum zu unterscheiden) ->
+                // satte Farben, Hintergrund immer SCHWARZ (Nutzer: "immer schwarzer Hintergrund besser")
+                Color f(0, 90, 255);                                              // runter: blau
+                if (art == "ein" || art == "hoch") f = Color(0, 230, 0);          // gruen
+                else if (art == "aus" || art == "fehler") f = Color(255, 0, 0);   // rot
+                else if (art == "lauter") f = Color(255, 120, 0);                 // orange
+                else if (art == "leiser") f = Color(255, 220, 0);                 // gelb
+                else if (art == "ziffer") f = Color(200, 0, 255);                 // violett
+                const Color T(0, 0, 0);
                 const Color W(255, 255, 255);
-                d->fill(Color(6, 10, 20));
-                d->filled_rectangle(8, 8, 304, 224, T);
+                d->fill(T);
                 for (int i = 0; i < 10; i++) d->rectangle(i, i, 320 - 2 * i, 240 - 2 * i, f);   // Rahmen 10 px
                 // Sendername unten: gross (40), zu lang -> 30, dann 20; notfalls hinten kuerzen
                 auto unten = [&](const std::string &t) {
@@ -517,8 +518,8 @@ script:
                   int x1, y1, b, h;
                   for (auto *fo : fs) {
                     d->get_text_bounds(160, 202, s.c_str(), fo, TextAlign::CENTER, &x1, &y1, &b, &h);
-                    if (b <= 296 || fo == id(ir_schrift_klein)) {
-                      while (b > 296 && s.size() > 3) { s.pop_back(); d->get_text_bounds(160, 202, s.c_str(), fo, TextAlign::CENTER, &x1, &y1, &b, &h); }
+                    if (b <= 280 || fo == id(ir_schrift_klein)) {
+                      while (b > 280 && s.size() > 3) { s.pop_back(); d->get_text_bounds(160, 202, s.c_str(), fo, TextAlign::CENTER, &x1, &y1, &b, &h); }
                       d->print(160, 202, fo, f, TextAlign::CENTER, s.c_str());
                       return;
                     }
@@ -558,7 +559,7 @@ script:
                   d->print(160, 160, id(ir_schrift_klein), f, TextAlign::CENTER, info.c_str());
                 }
                 IrZugriff::senden(d);
-            - delay: 4s                   # 04.12.2026 Nutzer: 4 s
+            - delay: 6s                   # 05.12.2026 Nutzer: "laenger anzeigen" (4 -> 6 s)
             - if:
                 condition:
                   lambda: 'return id(ir_lern_schritt) < 0;'
