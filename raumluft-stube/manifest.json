@@ -1,0 +1,3 @@
+{"name": "raumluft-stube", "version": "135", "builds": [{"chipFamily": "ESP32-S3",
+  "ota": {"path": "https://raw.githubusercontent.com/Eggaossi/ESPHome-Displays/firmware/raumluft-stube/firmware.ota.bin",
+          "md5": "894eb78db3afdc7a70b94fdd3c40ae0a", "summary": "Build 135 (neu gebaut) Design luftsaeule_bogen"}}]}

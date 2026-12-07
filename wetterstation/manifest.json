@@ -1,0 +1,3 @@
+{"name": "wetterstation", "version": "38", "builds": [{"chipFamily": "ESP32-S3",
+  "ota": {"path": "https://raw.githubusercontent.com/Eggaossi/ESPHome-Displays/firmware/wetterstation/firmware.ota.bin",
+          "md5": "c6bee1c8f8aa8e0a60e58352dd7c924a", "summary": "Build 38 (aufgehoben) Design original"}}]}
