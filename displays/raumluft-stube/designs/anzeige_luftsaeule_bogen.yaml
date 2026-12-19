@@ -246,8 +246,7 @@ display:
         int h12 = time.hour % 12;
         if (h12 == 0) h12 = 12;
         it.printf(319, -17, id(my_font_groscabaret), GELBGRUEN, TextAlign::TOP_RIGHT, "%d:%02d", h12, time.minute);
-        const char* weekdays[] = {"Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"};
-        it.printf(0, 64, id(my_font_Coffin_mittel), WEISS, "%s", weekdays[(time.day_of_week + 5) % 7]);
+        // Wochentag weg (Nutzer 19.12.2026), Platz fuer den groesseren Bogen
       }
 
       // --- Links: runder CO2-Farbbogen (pixelweise, 15 Stuecke), Zahl + Luftguete im Bogen, CO darunter ---
@@ -259,7 +258,7 @@ display:
           if (v < 2000) return Color(255, 109, 0);
           return Color(255, 0, 0);
         };
-        const int CX = 50, CY = 140, RA = 44, DI = 8;
+        const int CX = 56, CY = 118, RA = 54, DI = 11;   // groesser (19.12.2026, vorher 50/140/44/8)
         bool hat = id(co2_value).has_state() && !isnan(id(co2_value).state);
         int c2 = hat ? (int) id(co2_value).state : 0;
         for (int dy = -RA; dy <= RA; dy++) {
@@ -277,9 +276,9 @@ display:
             it.draw_pixel_at(CX + dx, CY + dy, c);
           }
         }
-        it.print(CX, CY - 31, id(my_font_Coffin_miniklein), GRAU, TextAlign::TOP_CENTER, "CO2");
-        if (hat) it.printf(CX, CY + 8, id(my_font_Coffin_mittel), farbe(c2), TextAlign::BASELINE_CENTER, "%d", c2);
-        it.print(CX, CY + 12, id(my_font_Coffin_miniklein), STUFE_HELL[stufe], TextAlign::TOP_CENTER, grund);
+        it.print(CX, CY - 40, id(my_font_Coffin_miniklein), GRAU, TextAlign::TOP_CENTER, "CO2");
+        if (hat) it.printf(CX, CY + 20, id(my_font_Coffin), farbe(c2), TextAlign::BASELINE_CENTER, "%d", c2);
+        it.print(CX, CY + 30, id(my_font_Coffin_klein), STUFE_HELL[stufe], TextAlign::TOP_CENTER, grund);
       }
       if (id(co_value).has_state() && !isnan(id(co_value).state)) {
         float co = id(co_value).state;

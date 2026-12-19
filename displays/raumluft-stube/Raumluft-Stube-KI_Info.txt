@@ -301,3 +301,9 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   (Federo 180: Ziffern 122 px -> y 28..150), Name BASELINE_CENTER bei y 206 (Gross bis 171, Umlaut-Punkte bis 162) -> mind.
   12 px Luft. Lautstaerke-Zahl unveraendert (Mitte 86). Vorschau mit echter Federo (PIL, "2 SIXX", "188 Aegypten Kanal")
   geprueft. NICHT kompiliert hier, NICHT am Geraet getestet.
+19.12.2026 LUFTSAEULE BOGEN GROESSER (Foto Nutzer: "oben Samstag wegtun und Warnung und Rundung groesser", "bau"):
+  Wochentag entfernt. CO2-Bogen Mitte 56/118, RA 54, DI 11 (vorher 50/140/44/8), "CO2" bei CY-40, Zahl Coffin 34 (vorher
+  mittel 28) Grundlinie CY+20, Luftguete-Text Coffin_klein 18 (vorher miniklein 15) oben bei CY+30 = unter den Bogenenden
+  (y 139..145), vorher stiess "SOFORT" an das linke Bogenende. CO-Zeile bleibt y 172. Bei sehr breiter Aussentemperatur
+  ("-12°") reicht sie bis ca. x 109, Bogen bis x 110 -> kann knapp anstossen. Uhr bleibt 12 h (wie Original).
+  NICHT am Geraet getestet.
