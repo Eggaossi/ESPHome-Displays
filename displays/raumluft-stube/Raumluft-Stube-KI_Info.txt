@@ -331,3 +331,10 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   -> 30 s Einblendung, 30 s normales Bild, solange CO2 >= 2000. Gespeicherter alter Wert (10) wird per on_boot EINMAL
   auf 1 gesetzt (global luft_vorgabe_1min, restore). esphome config OK. NICHT am Geraet getestet.
   Offen: Foto zeigt blauen Grund + weisse Schrift statt schwarz/gelb (Kamera oder Geraet? beim Nutzer gefragt).
+
+20.12.2026 MELDUNG AN DEN KIK-PLAYER (Nutzer "Vom melder jetzt"): luft_einblenden ruft zuerst Skript box_meldung auf ->
+  GET http://${box_ip}:8766/meldung?art=lueften|ok|co&ppm=<CO2 gerundet>. Kik-Player (ab 1.0.182, Groesse/Ort ab 1.0.183)
+  blendet den Kasten ueber dem Fernsehbild ein, nur wenn der Kik-Player vorne ist und "Fernbedienung ueber CO-Melder" an.
+  Gleiche Ausloeser wie am Display: CO >= 50 ppm (alle 30 s), CO2 >= 2000 ppm (alle <Lueften-Wiederholung> min), OK < 1000.
+  Box nicht erreichbar -> nur Log-Warnung (Tag kik), Display unveraendert. NICHT am Geraet getestet.
+  Test: Melder anhauchen bis CO2 >= 2000 ppm (Lueften-Einblendung in HA an), Kik-Player im Vollbild.

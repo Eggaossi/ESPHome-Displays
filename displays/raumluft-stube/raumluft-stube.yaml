@@ -684,6 +684,28 @@ script:
                 then:
                   - component.update: anzeige_tft
 
+  # 20.12.2026: Meldung an den Kik-Player der Box Stube: GET /meldung?art=lueften|ok|co&ppm=<CO2>.
+  # Box aus / Kik-Player nicht vorne / Empfaenger aus -> Box antwortet nicht oder zeigt nichts, Melder macht normal weiter.
+  - id: box_meldung
+    mode: queued
+    max_runs: 2
+    parameters:
+      art: string
+    then:
+      - http_request.get:
+          url: !lambda |-
+            float c2 = id(co2_value).has_state() ? id(co2_value).state : NAN;
+            int ppm = std::isnan(c2) ? 0 : (int) lroundf(c2);
+            return std::string("http://${box_ip}:8766/meldung?art=") + art + "&ppm=" + to_string(ppm);
+          capture_response: true
+          max_response_buffer_size: 128
+          on_response:
+            then:
+              - lambda: 'ESP_LOGI("kik", "Meldung %s an Box: %d %s", art.c_str(), response->status_code, body.c_str());'
+          on_error:
+            then:
+              - lambda: 'ESP_LOGW("kik", "Meldung %s: Box nicht erreichbar", art.c_str());'
+
   # ---- 20.12.2026 Lueften/CO-Einblendung (ohne Rahmen, schwarzer Grund, gross) ----
   # art: lueften (gelb, 30 s) | ok (gruen, 6 s) | co (rot + gelbgruen, 10 s). Normale Anzeige waehrenddessen angehalten,
   # damit der 15-s-Takt sie nicht ueberschreibt. Laeuft gerade eine Fernbedienungs-Einblendung, kommt sie erst danach.
@@ -692,6 +714,8 @@ script:
     parameters:
       art: string
     then:
+      # 20.12.2026: gleich auch an den Kik-Player auf der Box (Einblendung ueber dem Fernsehbild, Kik-Player ab 1.0.182)
+      - script.execute: { id: box_meldung, art: !lambda 'return art;' }
       - wait_until:
           condition:
             lambda: 'return !id(fb_einblenden).is_running();'
