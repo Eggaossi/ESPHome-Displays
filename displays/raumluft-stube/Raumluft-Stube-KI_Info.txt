@@ -307,3 +307,21 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   (y 139..145), vorher stiess "SOFORT" an das linke Bogenende. CO-Zeile bleibt y 172. Bei sehr breiter Aussentemperatur
   ("-12°") reicht sie bis ca. x 109, Bogen bis x 110 -> kann knapp anstossen. Uhr bleibt 12 h (wie Original).
   NICHT am Geraet getestet.
+20.12.2026 LUEFTEN/CO-EINBLENDUNG FUER MUTTI (Nutzer "bau", Mockups L_gelb/C_ok/B_co abgenommen; Wunsch: keine Zahlen,
+  "mit den Werten kann Mutti nix anfangen", erst ab 2000, gelb, ohne Blinken, ohne Rahmen, nur gross):
+  In der Geraete-Datei raumluft-stube.yaml (gilt fuer jedes Design, nutzt co_value/co2_value aus dem Design):
+  - interval 5s (Start nach 60 s): CO >= 50 ppm -> "CO GEFAHR" rot (Federo 48, y 66), "FENSTER AUF" (48, y 146) und
+    "RAUS!" (luft_schrift_64, y 222) gelbgruen 210,243,119; alle 30 s wieder, solange CO ansteht; kommt IMMER (Schalter egal),
+    geht vor Lueften.
+  - CO2 >= 2000 ppm -> "BITTE" (Federo 100, y 96) / "LÜFTEN" (Federo 80, y 212) gelb 255,220,0 auf Schwarz, 10 s;
+    alle <Lüften-Wiederholung> min wieder, solange >= 2000. Danach CO2 < 1000 ppm -> einmal "OK" gruen 0,230,0 (Federo 190,
+    y 190), 6 s. Zwischen 1000 und 2000 keine Einblendung (das Design zeigt klein "lueften").
+  - Script luft_einblenden (art lueften|ok|co, mode restart): wartet max. 10 s auf eine laufende Fernbedienungs-Einblendung,
+    haelt die Anzeige an (component.suspend, sonst ueberschreibt der 15-s-Takt), zeichnet, IrZugriff::senden, danach
+    resume + update. Nicht waehrend IR-Einlernen.
+  - HA: Schalter "Lüften-Einblendung" (luft_einblendung_an, RESTORE_DEFAULT_ON, schaltet nur Lueften/OK), Zahl
+    "Lüften-Wiederholung" (5-60 min, Vorgabe 10, gespeichert).
+  - Handy-Meldung NUR bei CO (Repo HA-Konfiguration: Tablet Alarm Text "CO GEFAHR|Stube", App HA-Alarm-Widget laeutet).
+    Bei "BITTE LUEFTEN" ausdruecklich KEINE Handy-Meldung (Nutzer).
+  Geprueft: esphome config 2026.12.1 lokal OK (Ersatzschriften), Federo-Groessen per PIL = Mockup. NICHT kompiliert hier,
+  NICHT am Geraet getestet. CO-Fall nur mit echtem CO >= 50 ppm pruefbar.

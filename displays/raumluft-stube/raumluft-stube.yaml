@@ -87,6 +87,39 @@ interval:
             update.is_available: fw_update
           then:
             - update.perform: fw_update
+  # 20.12.2026 LUEFTEN/CO-EINBLENDUNG fuer Mutti (Mockups L_gelb, C_ok, B_co abgenommen, Nutzer "bau"):
+  # CO >= 50 ppm -> "CO GEFAHR / FENSTER AUF / RAUS!" (immer, alle 30 s wieder, solange es ansteht).
+  # CO2 >= 2000 ppm -> "BITTE LUEFTEN" gelb, alle <Lueften-Wiederholung> min wieder, solange >= 2000.
+  # Nach einem Lueften-Alarm: CO2 < 1000 ppm -> einmal grosses gruenes "OK".
+  # CO2-Teil abschaltbar (Schalter "Lueften-Einblendung" in HA). Nicht waehrend des IR-Einlernens.
+  - interval: 5s
+    startup_delay: 60s
+    then:
+      - lambda: |-
+          if (id(ir_lern_schritt) >= 0) return;
+          const uint32_t jetzt = millis();
+          float co = id(co_value).has_state() ? id(co_value).state : NAN;
+          if (!std::isnan(co) && co >= 50.0f) {
+            if (id(co_zeit) == 0 || jetzt - id(co_zeit) >= 30000) {
+              id(co_zeit) = jetzt;
+              id(luft_einblenden).execute(std::string("co"));
+            }
+            return;                                   // CO geht vor, Lueften wartet
+          }
+          id(co_zeit) = 0;
+          float c2 = id(co2_value).has_state() ? id(co2_value).state : NAN;
+          if (std::isnan(c2) || !id(luft_einblendung_an).state) return;
+          if (c2 >= 2000.0f) {
+            uint32_t takt = (uint32_t) (id(luft_wiederholung).state * 60000.0f);
+            if (!id(luft_alarm) || jetzt - id(luft_zeit) >= takt) {
+              id(luft_alarm) = true;
+              id(luft_zeit) = jetzt;
+              id(luft_einblenden).execute(std::string("lueften"));
+            }
+          } else if (id(luft_alarm) && c2 < 1000.0f) {
+            id(luft_alarm) = false;
+            id(luft_einblenden).execute(std::string("ok"));
+          }
   # IR-Einlern-Modus: jede Sekunde Countdown zeigen; 10 s ohne Signal = Taste sendet nichts -> automatisch weiter
   - interval: 1s
     then:
@@ -237,6 +270,16 @@ globals:
   - id: ir_verbraucht             # Taste wurde vom Einlern-Modus geschluckt
     type: bool
     initial_value: 'false'
+  # 20.12.2026 Lueften/CO-Einblendung
+  - id: luft_alarm                # true = "BITTE LUEFTEN" kam, wartet auf < 1000 ppm fuer "OK"
+    type: bool
+    initial_value: 'false'
+  - id: luft_zeit                 # millis() der letzten Lueften-Einblendung
+    type: uint32_t
+    initial_value: '0'
+  - id: co_zeit                   # millis() der letzten CO-Einblendung, 0 = kein CO
+    type: uint32_t
+    initial_value: '0'
 
 text_sensor:
   - platform: template
@@ -259,6 +302,26 @@ switch:
     icon: mdi:remote-tv
     optimistic: true
     restore_mode: ALWAYS_OFF      # 04.12.2026: nur noch zum Testen (zeigt jede Taste mit Code); Mutti sieht nur fb_einblenden
+  - platform: template
+    id: luft_einblendung_an       # 20.12.2026: "BITTE LUEFTEN"/"OK" am Display (CO-Gefahr kommt IMMER)
+    name: Lüften-Einblendung
+    icon: mdi:window-open-variant
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+number:
+  - platform: template
+    id: luft_wiederholung         # 20.12.2026: "BITTE LUEFTEN" kommt alle n min wieder, solange CO2 >= 2000 ppm
+    name: Lüften-Wiederholung
+    icon: mdi:timer-refresh
+    unit_of_measurement: min
+    min_value: 5
+    max_value: 60
+    step: 5
+    initial_value: 10
+    optimistic: true
+    restore_value: true
+    mode: box
 
 button:
   - platform: template
@@ -297,6 +360,23 @@ font:
     id: ir_schrift_name30
     size: 30
     glyphs: " +-.:/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
+  # 20.12.2026 Lueften/CO-Einblendung (Federo 48 = ir_schrift_name48 wird mitbenutzt)
+  - file: { type: gfonts, family: Federo, weight: 400 }
+    id: luft_schrift_100
+    size: 100
+    glyphs: "BITE"
+  - file: { type: gfonts, family: Federo, weight: 400 }
+    id: luft_schrift_80
+    size: 80
+    glyphs: "LÜFTEN"
+  - file: { type: gfonts, family: Federo, weight: 400 }
+    id: luft_schrift_64
+    size: 64
+    glyphs: "RAUS!"
+  - file: { type: gfonts, family: Federo, weight: 400 }
+    id: luft_schrift_ok
+    size: 190
+    glyphs: "OK"
   - file: { type: gfonts, family: Roboto Condensed, weight: 700 }
     id: ir_schrift_klein
     size: 20
@@ -591,6 +671,47 @@ script:
                 condition:
                   lambda: 'return id(ir_lern_schritt) < 0;'
                 then:
+                  - component.update: anzeige_tft
+
+  # ---- 20.12.2026 Lueften/CO-Einblendung (ohne Rahmen, schwarzer Grund, gross) ----
+  # art: lueften (gelb, 10 s) | ok (gruen, 6 s) | co (rot + gelbgruen, 10 s). Normale Anzeige waehrenddessen angehalten,
+  # damit der 15-s-Takt sie nicht ueberschreibt. Laeuft gerade eine Fernbedienungs-Einblendung, kommt sie erst danach.
+  - id: luft_einblenden
+    mode: restart
+    parameters:
+      art: string
+    then:
+      - wait_until:
+          condition:
+            lambda: 'return !id(fb_einblenden).is_running();'
+          timeout: 10s
+      - if:
+          condition:
+            lambda: 'return id(ir_lern_schritt) < 0;'
+          then:
+            - component.suspend: anzeige_tft
+            - lambda: |-
+                auto *d = id(anzeige_tft);
+                d->fill(Color(0, 0, 0));
+                if (art == "lueften") {
+                  const Color G(255, 220, 0);
+                  d->print(160, 96, id(luft_schrift_100), G, TextAlign::BASELINE_CENTER, "BITTE");
+                  d->print(160, 212, id(luft_schrift_80), G, TextAlign::BASELINE_CENTER, "LÜFTEN");
+                } else if (art == "ok") {
+                  d->print(160, 190, id(luft_schrift_ok), Color(0, 230, 0), TextAlign::BASELINE_CENTER, "OK");
+                } else {
+                  const Color W(210, 243, 119);
+                  d->print(160, 66, id(ir_schrift_name48), Color(255, 0, 0), TextAlign::BASELINE_CENTER, "CO GEFAHR");
+                  d->print(160, 146, id(ir_schrift_name48), W, TextAlign::BASELINE_CENTER, "FENSTER AUF");
+                  d->print(160, 222, id(luft_schrift_64), W, TextAlign::BASELINE_CENTER, "RAUS!");
+                }
+                IrZugriff::senden(d);
+            - delay: !lambda 'return art == "ok" ? 6000 : 10000;'
+            - if:
+                condition:
+                  lambda: 'return id(ir_lern_schritt) < 0;'   # Einlernen haelt die Anzeige selbst an
+                then:
+                  - component.resume: anzeige_tft
                   - component.update: anzeige_tft
 
   # ---- Einlern-Modus (Knopf "IR-Tasten einlernen" in HA) ----
