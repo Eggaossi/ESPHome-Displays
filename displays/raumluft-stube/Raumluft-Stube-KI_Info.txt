@@ -325,3 +325,9 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
     Bei "BITTE LUEFTEN" ausdruecklich KEINE Handy-Meldung (Nutzer).
   Geprueft: esphome config 2026.12.1 lokal OK (Ersatzschriften), Federo-Groessen per PIL = Mockup. NICHT kompiliert hier,
   NICHT am Geraet getestet. CO-Fall nur mit echtem CO >= 50 ppm pruefbar.
+20.12.2026 ~09:30 LUEFTEN AM GERAET GETESTET (Foto Nutzer: "BITTE LUEFTEN" kam bei 3606 ppm, danach normales Design). Wunsch:
+  "koennte laenger anzeigen", "kommt net nochmal" (lag an 10 min Wiederholung), "alle 1 min wiederholen", "bau":
+  Lueften-Einblendung jetzt 30 s (ok 6 s, co 10 s unveraendert). Lüften-Wiederholung 1-60 min in 1er-Schritten, Vorgabe 1
+  -> 30 s Einblendung, 30 s normales Bild, solange CO2 >= 2000. Gespeicherter alter Wert (10) wird per on_boot EINMAL
+  auf 1 gesetzt (global luft_vorgabe_1min, restore). esphome config OK. NICHT am Geraet getestet.
+  Offen: Foto zeigt blauen Grund + weisse Schrift statt schwarz/gelb (Kamera oder Geraet? beim Nutzer gefragt).

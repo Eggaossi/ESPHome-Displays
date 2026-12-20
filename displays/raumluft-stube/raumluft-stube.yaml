@@ -26,6 +26,13 @@ esphome:
     priority: -100
     then:
       - text_sensor.template.publish: { id: ir_lern_status, state: "Aus" }
+      # 20.12.2026: gespeicherte alte Vorgabe (10 min) EINMAL auf 1 min umstellen, danach gilt der Wert aus HA
+      - if:
+          condition:
+            lambda: 'return !id(luft_vorgabe_1min);'
+          then:
+            - number.set: { id: luft_wiederholung, value: 1 }
+            - lambda: 'id(luft_vorgabe_1min) = true;'
 
 esp32:
   board: esp32-s3-devkitc-1
@@ -89,7 +96,7 @@ interval:
             - update.perform: fw_update
   # 20.12.2026 LUEFTEN/CO-EINBLENDUNG fuer Mutti (Mockups L_gelb, C_ok, B_co abgenommen, Nutzer "bau"):
   # CO >= 50 ppm -> "CO GEFAHR / FENSTER AUF / RAUS!" (immer, alle 30 s wieder, solange es ansteht).
-  # CO2 >= 2000 ppm -> "BITTE LUEFTEN" gelb, alle <Lueften-Wiederholung> min wieder, solange >= 2000.
+  # CO2 >= 2000 ppm -> "BITTE LUEFTEN" gelb 30 s, alle <Lueften-Wiederholung> min (Vorgabe 1) wieder, solange >= 2000.
   # Nach einem Lueften-Alarm: CO2 < 1000 ppm -> einmal grosses gruenes "OK".
   # CO2-Teil abschaltbar (Schalter "Lueften-Einblendung" in HA). Nicht waehrend des IR-Einlernens.
   - interval: 5s
@@ -280,6 +287,10 @@ globals:
   - id: co_zeit                   # millis() der letzten CO-Einblendung, 0 = kein CO
     type: uint32_t
     initial_value: '0'
+  - id: luft_vorgabe_1min         # einmalige Umstellung der Wiederholung auf 1 min erledigt
+    type: bool
+    restore_value: true
+    initial_value: 'false'
 
 text_sensor:
   - platform: template
@@ -315,10 +326,10 @@ number:
     name: Lüften-Wiederholung
     icon: mdi:timer-refresh
     unit_of_measurement: min
-    min_value: 5
+    min_value: 1                  # 20.12.2026 Nutzer: "alle 1 min wiederholen" (vorher 5-60, Vorgabe 10)
     max_value: 60
-    step: 5
-    initial_value: 10
+    step: 1
+    initial_value: 1
     optimistic: true
     restore_value: true
     mode: box
@@ -674,7 +685,7 @@ script:
                   - component.update: anzeige_tft
 
   # ---- 20.12.2026 Lueften/CO-Einblendung (ohne Rahmen, schwarzer Grund, gross) ----
-  # art: lueften (gelb, 10 s) | ok (gruen, 6 s) | co (rot + gelbgruen, 10 s). Normale Anzeige waehrenddessen angehalten,
+  # art: lueften (gelb, 30 s) | ok (gruen, 6 s) | co (rot + gelbgruen, 10 s). Normale Anzeige waehrenddessen angehalten,
   # damit der 15-s-Takt sie nicht ueberschreibt. Laeuft gerade eine Fernbedienungs-Einblendung, kommt sie erst danach.
   - id: luft_einblenden
     mode: restart
@@ -706,7 +717,8 @@ script:
                   d->print(160, 222, id(luft_schrift_64), W, TextAlign::BASELINE_CENTER, "RAUS!");
                 }
                 IrZugriff::senden(d);
-            - delay: !lambda 'return art == "ok" ? 6000 : 10000;'
+            # 20.12.2026 Nutzer "koennte laenger anzeigen": Lueften 30 s (bei Wiederholung 1 min = 30 s an, 30 s normal)
+            - delay: !lambda 'return art == "lueften" ? 30000 : (art == "ok" ? 6000 : 10000);'
             - if:
                 condition:
                   lambda: 'return id(ir_lern_schritt) < 0;'   # Einlernen haelt die Anzeige selbst an
