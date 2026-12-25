@@ -338,3 +338,7 @@ Hotspot (Fallback-AP) "Co-Ossi-Stube Fallback Hotspot", Passwort = OTA_PASSWORD.
   Gleiche Ausloeser wie am Display: CO >= 50 ppm (alle 30 s), CO2 >= 2000 ppm (alle <Lueften-Wiederholung> min), OK < 1000.
   Box nicht erreichbar -> nur Log-Warnung (Tag kik), Display unveraendert. NICHT am Geraet getestet.
   Test: Melder anhauchen bis CO2 >= 2000 ppm (Lueften-Einblendung in HA an), Kik-Player im Vollbild.
+
+25.12.2026 LUEFTEN-GRENZE 2000 -> 2100 ppm (Nutzer "die Grenze auf 2100 tun, sonst kommts zu oft"): nur die Einblendung
+  "BITTE LUEFTEN" (Display + Kik-Player) in raumluft-stube.yaml. OK weiter < 1000, CO weiter >= 50 ppm, Farben und
+  kleiner Text im Design unveraendert (dort bleibt die Stufe 2000). NICHT am Geraet getestet.

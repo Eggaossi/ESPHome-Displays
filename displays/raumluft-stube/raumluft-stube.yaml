@@ -96,7 +96,7 @@ interval:
             - update.perform: fw_update
   # 20.12.2026 LUEFTEN/CO-EINBLENDUNG fuer Mutti (Mockups L_gelb, C_ok, B_co abgenommen, Nutzer "bau"):
   # CO >= 50 ppm -> "CO GEFAHR / FENSTER AUF / RAUS!" (immer, alle 30 s wieder, solange es ansteht).
-  # CO2 >= 2000 ppm -> "BITTE LUEFTEN" gelb 30 s, alle <Lueften-Wiederholung> min (Vorgabe 1) wieder, solange >= 2000.
+  # CO2 >= 2100 ppm (25.12.2026, vorher 2000) -> "BITTE LUEFTEN" gelb 30 s, alle <Lueften-Wiederholung> min (Vorgabe 1) wieder, solange >= 2100.
   # Nach einem Lueften-Alarm: CO2 < 1000 ppm -> einmal grosses gruenes "OK".
   # CO2-Teil abschaltbar (Schalter "Lueften-Einblendung" in HA). Nicht waehrend des IR-Einlernens.
   - interval: 5s
@@ -116,7 +116,7 @@ interval:
           id(co_zeit) = 0;
           float c2 = id(co2_value).has_state() ? id(co2_value).state : NAN;
           if (std::isnan(c2) || !id(luft_einblendung_an).state) return;
-          if (c2 >= 2000.0f) {
+          if (c2 >= 2100.0f) {
             uint32_t takt = (uint32_t) (id(luft_wiederholung).state * 60000.0f);
             if (!id(luft_alarm) || jetzt - id(luft_zeit) >= takt) {
               id(luft_alarm) = true;
@@ -322,7 +322,7 @@ switch:
 
 number:
   - platform: template
-    id: luft_wiederholung         # 20.12.2026: "BITTE LUEFTEN" kommt alle n min wieder, solange CO2 >= 2000 ppm
+    id: luft_wiederholung         # 20.12.2026: "BITTE LUEFTEN" kommt alle n min wieder, solange CO2 >= 2100 ppm
     name: Lüften-Wiederholung
     icon: mdi:timer-refresh
     unit_of_measurement: min
